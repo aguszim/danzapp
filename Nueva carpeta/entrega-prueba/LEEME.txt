@@ -12,7 +12,16 @@ Para grabar audio, el navegador exige una conexión segura. La primera vez que s
 El certificado se reutiliza en otros eventos con esta misma carpeta. danzapp-ca.key es privado: no lo compartas ni lo subas a Internet (solo sirve para direcciones de redes locales). Si lo borrás, se crea uno nuevo y hay que volver a instalarlo en las tablets.
 Los audios se guardan en la carpeta «audios». En el Organizador se escuchan en el detalle de cada rutina y se descargan todos con «Audios (ZIP)».
 
-Las notas se guardan en danzapp.db de esta carpeta y aparecen en el organizador. El enlace permite acceder a la planilla de ese juez: compartilo solo con él. La vista de administrador solo está disponible desde esta computadora.
+Las notas se guardan en danzapp.db de esta carpeta y aparecen en el organizador. El enlace permite acceder a la planilla de ese juez: compartilo solo con él.
+
+USAR LA MESA DESDE OTRO DISPOSITIVO
+En esta computadora la mesa se usa sin PIN. Desde otra computadora o tablet de la red, abrí http://<IP de esta computadora>:3000/ e ingresá el PIN de administración. El PIN se cambia en Configuración / Admin («Usar la mesa desde otro dispositivo»); cambiarlo cierra las sesiones de los otros dispositivos. Si lo olvidás, cambialo desde esta computadora: no se borran notas ni configuración.
+
+DURANTE LA COMPETENCIA
+- En el Organizador, «A escena» envía la rutina que está bailando a las tablets de los jueces. Si un juez está calificando otra, le aparece un aviso.
+- Si una tablet falla, la mesa puede cargar la nota en «Vista Juez». Mientras tanto, la tablet de ese juez muestra un aviso y no puede enviar esa rutina.
+- Si una tablet manda tarde una nota distinta de la que cargó la mesa, el Organizador muestra «Notas en conflicto» para comparar y elegir.
+- Las tablets pueden seguir calificando sin Wi-Fi: las notas se guardan en la tablet y se envían solas al volver la conexión (no recargues la página mientras tanto).
 
 Para cargar participantes desde Excel: Rutinas → «Descargar plantilla», completala y «Importar planilla».
 

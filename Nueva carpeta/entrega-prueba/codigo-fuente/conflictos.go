@@ -39,7 +39,7 @@ func guardarConflicto(tx *sql.Tx, rutina, juez string, valores map[string]float6
 }
 
 // resolverConflicto aplica la elección de la mesa ("tablet" o "mesa").
-func (s *Store) resolverConflicto(id int64, eleccion, origen string) error {
+func (s *Store) resolverConflicto(id int64, eleccion string) error {
 	if eleccion != "tablet" && eleccion != "mesa" {
 		return errors.New("elección inválida")
 	}
@@ -63,14 +63,6 @@ func (s *Store) resolverConflicto(id int64, eleccion, origen string) error {
 	}
 	var datos map[string]json.RawMessage
 	json.Unmarshal([]byte(raw), &datos)
-	var estado estadoParaComparar
-	json.Unmarshal([]byte(raw), &estado)
-	juez := "un juez"
-	if j, ok := porID(estado.Judges)[c.JudgeID]; ok {
-		juez = texto(j, "name")
-	}
-	rutina := nombreRutina(porID(estado.Routines)[c.RoutineID])
-	frase := "Conflicto de " + juez + " en " + rutina + ": se mantuvo la nota de la mesa"
 	if eleccion == "tablet" {
 		var scores map[string]map[string]map[string]any
 		json.Unmarshal(datos["scores"], &scores)
@@ -96,12 +88,8 @@ func (s *Store) resolverConflicto(id int64, eleccion, origen string) error {
 		if _, err := tx.Exec(`UPDATE event_revision SET version=version+1 WHERE id=1`); err != nil {
 			return err
 		}
-		frase = "Conflicto de " + juez + " en " + rutina + ": se eligió la nota de la tablet"
 	}
 	if _, err := tx.Exec(`UPDATE conflictos SET resuelto=? WHERE id=?`, eleccion, id); err != nil {
-		return err
-	}
-	if err := anotarHistorial(tx, origen, []string{frase}); err != nil {
 		return err
 	}
 	return tx.Commit()
@@ -140,7 +128,7 @@ func rutasConflictos(s *Store, mux *http.ServeMux) {
 			Elegir string `json:"elegir"`
 		}
 		json.NewDecoder(http.MaxBytesReader(w, r.Body, 1024)).Decode(&pedido)
-		if err := s.resolverConflicto(id, pedido.Elegir, origenPeticion(r)); err != nil {
+		if err := s.resolverConflicto(id, pedido.Elegir); err != nil {
 			responderJSON(w, 400, map[string]string{"error": err.Error()})
 			return
 		}

@@ -3,7 +3,6 @@ import { Download, Eye, Trophy, Megaphone, X } from "lucide-react";
 import { Fragment } from "react";
 import { estiloChip, estiloFiltro } from "../estilosEnLinea.js";
 import { useApp } from "../contexto.js";
-import HistorialCambios from "../componentes/HistorialCambios.jsx";
 import ConflictosNotas from "../componentes/ConflictosNotas.jsx";
 import { claveCategoria, juecesDeRutina, nombreCategoria, pesoPorcentual } from "../puntajes.js";
 import { opcionesDeGrupo } from "../categorias.js";
@@ -1088,7 +1087,6 @@ export default function Organizador() {
           </div>
         )}
       </div>
-      <HistorialCambios />
     </div>
   );
 }

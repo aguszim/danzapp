@@ -21,6 +21,7 @@ import (
 	"runtime"
 	"strconv"
 	"strings"
+	"time"
 
 	"github.com/mattn/go-isatty"
 )
@@ -87,7 +88,6 @@ func handler(s *Store) http.Handler {
 	mux.HandleFunc("/api/judge-audio/", func(w http.ResponseWriter, r *http.Request) { audioJuez(s, w, r) })
 	rutasAudioMesa(s, mux)
 	rutasAcceso(s, mux)
-	rutasHistorial(s, mux)
 	rutasConflictos(s, mux)
 	mux.HandleFunc("/api/dev-login", ingresoDesarrollador(s.dir))
 	mux.HandleFunc("/juez/", func(w http.ResponseWriter, r *http.Request) {
@@ -197,12 +197,7 @@ func handler(s *Store) http.Handler {
 				http.Error(w, "conflicto de versión", 409)
 				return
 			}
-			var anterior string
-			tx.QueryRowContext(r.Context(), `SELECT data FROM event_state WHERE id=1`).Scan(&anterior)
 			_, err = tx.ExecContext(r.Context(), `INSERT INTO event_state(id,data) VALUES(1,?) ON CONFLICT(id) DO UPDATE SET data=excluded.data`, string(b))
-			if err == nil {
-				err = anotarHistorial(tx, origenPeticion(r), describirCambios([]byte(anterior), b))
-			}
 			if err != nil {
 				http.Error(w, "error de guardado", 500)
 				return
@@ -447,6 +442,10 @@ func judgeAPI(s *Store, w http.ResponseWriter, r *http.Request) {
 		http.Error(w, "la categoría de esta rutina está cerrada", 409)
 		return
 	}
+	if mesaCargando(data, id, input.RoutineID) {
+		http.Error(w, "la mesa está cargando tu nota para esta rutina", 423)
+		return
+	}
 	var criteria []struct {
 		ID       string   `json:"id"`
 		Name     string   `json:"name"`
@@ -501,14 +500,7 @@ func judgeAPI(s *Store, w http.ResponseWriter, r *http.Request) {
 		}
 		if !sameValues(current.Values, input.ExpectedValues) {
 			// Se conserva la nota de la mesa y la de la tablet queda guardada para que la mesa elija.
-			var juecesYRutinas estadoParaComparar
-			json.Unmarshal([]byte(raw), &juecesYRutinas)
-			juez := "Juez"
-			if j, ok := porID(juecesYRutinas.Judges)[id]; ok {
-				juez = "Juez " + texto(j, "name")
-			}
-			if guardarConflicto(tx, input.RoutineID, id, input.Values) == nil &&
-				anotarHistorial(tx, juez+" (tablet)", []string{"Llegó una nota en conflicto para " + nombreRutina(porID(juecesYRutinas.Routines)[input.RoutineID]) + ": la mesa tiene que elegir"}) == nil {
+			if guardarConflicto(tx, input.RoutineID, id, input.Values) == nil {
 				tx.Commit()
 			}
 			http.Error(w, "conflicto: la mesa ya tenía otra nota tuya para esta rutina; va a comparar las dos y elegir", 409)
@@ -516,29 +508,10 @@ func judgeAPI(s *Store, w http.ResponseWriter, r *http.Request) {
 		}
 	}
 	score, _ := json.Marshal(map[string]any{"values": input.Values, "comment": "", "outOfOrder": input.OutOfOrder, "scheduledOrder": input.ScheduledOrder, "actualOrder": input.ActualOrder})
-	_, corrige := scores[id][input.RoutineID]
 	scores[id][input.RoutineID] = score
 	data["scores"], _ = json.Marshal(scores)
 	updated, _ := json.Marshal(data)
 	if _, err = tx.ExecContext(r.Context(), "UPDATE event_state SET data=? WHERE id=1", string(updated)); err != nil {
-		http.Error(w, "error de guardado", 500)
-		return
-	}
-	var juecesYRutinas estadoParaComparar
-	json.Unmarshal(updated, &juecesYRutinas)
-	nombreJuez := "Juez"
-	if j, ok := porID(juecesYRutinas.Judges)[id]; ok {
-		nombreJuez = "Juez " + texto(j, "name")
-	}
-	frase := "Calificó "
-	if corrige {
-		frase = "Corrigió su nota de "
-	}
-	frase += nombreRutina(porID(juecesYRutinas.Routines)[input.RoutineID])
-	if input.OutOfOrder {
-		frase += " (fuera de orden)"
-	}
-	if err = anotarHistorial(tx, nombreJuez+" (tablet)", []string{frase}); err != nil {
 		http.Error(w, "error de guardado", 500)
 		return
 	}
@@ -614,4 +587,23 @@ func judgeState(ctx context.Context, s *Store, code string) (map[string]json.Raw
 		}
 	}
 	return data, id, nil
+}
+
+// mesaCargando: la mesa marcó que está cargando la nota de este juez para esta rutina (vence a los
+// 10 minutos por si la mesa se cerró sin liberarla).
+func mesaCargando(data map[string]json.RawMessage, juez, rutina string) bool {
+	var evento struct {
+		CargaMesa *struct {
+			JudgeID   string `json:"judgeId"`
+			RoutineID string `json:"routineId"`
+			Desde     string `json:"desde"`
+		} `json:"cargaMesa"`
+	}
+	json.Unmarshal(data["event"], &evento)
+	c := evento.CargaMesa
+	if c == nil || c.JudgeID != juez || c.RoutineID != rutina {
+		return false
+	}
+	desde, err := time.Parse(time.RFC3339, c.Desde)
+	return err == nil && time.Since(desde) < 10*time.Minute
 }

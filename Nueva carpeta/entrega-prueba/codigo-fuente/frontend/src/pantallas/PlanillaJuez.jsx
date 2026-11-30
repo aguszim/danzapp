@@ -99,6 +99,15 @@ export default function PlanillaJuez() {
       mostrarAviso(`La mesa envió a escena N.º ${rutinasOrdenadas[indice].order}`);
     }
   }, [enEscenaId, juezActual?.id]);
+  // La mesa está cargando la nota de este juez para esta rutina (vence a los 10 minutos).
+  const cargaMesa = evento.cargaMesa;
+  const bloqueadaPorMesa = Boolean(
+    codigoJuez &&
+    cargaMesa &&
+    cargaMesa.judgeId === juezActual?.id &&
+    cargaMesa.routineId === rutinaActual?.id &&
+    Date.now() - new Date(cargaMesa.desde).getTime() < 10 * 60 * 1000,
+  );
   /** La próxima rutina que le toca a este juez según el orden de salida. */
   const rutinaEsperada = juezActual
     ? rutinasOrdenadas.find((rutina) => !rutina.closed && !puntajes[juezActual.id]?.[rutina.id])
@@ -167,9 +176,11 @@ export default function PlanillaJuez() {
         const resultado = await enviarNotaJuez(codigoJuez, cuerpo);
         if (resultado.estado === "rechazada") {
           throw Error(
-            resultado.motivo.includes("cerrada")
-              ? "La categoría de esta rutina está cerrada. Pedile al organizador que la reabra."
-              : `La mesa no aceptó la nota: ${resultado.motivo}. Avisale al organizador.`,
+            resultado.status === 423
+              ? "La mesa está cargando tu nota para esta rutina. Esperá a que termine."
+              : resultado.motivo.includes("cerrada")
+                ? "La categoría de esta rutina está cerrada. Pedile al organizador que la reabra."
+                : `La mesa no aceptó la nota: ${resultado.motivo}. Avisale al organizador.`,
           );
         }
         if (resultado.estado === "sin-red") {
@@ -701,6 +712,36 @@ export default function PlanillaJuez() {
                     </section>
                   }
                 </div>
+                {bloqueadaPorMesa && (
+                  <div
+                    className="fixed inset-0 z-[80] flex items-center justify-center bg-black/75 p-4 backdrop-blur-sm"
+                    role="alertdialog"
+                    aria-modal="true"
+                    aria-label="La mesa está cargando tu nota"
+                  >
+                    <div className="w-full max-w-md rounded-[24px] bg-[#0e0c09] p-7 border border-[#f7d67f] text-center shadow-2xl">
+                      <Lock size={36} className="mx-auto text-[#f7d67f]" />
+                      <h2 className="font-display text-[24px] font-black mt-4 text-white">
+                        La mesa está cargando tu nota
+                      </h2>
+                      <p className="text-[15px] text-[#d8cdae] mt-3 leading-relaxed">
+                        {`El organizador está cargando la calificación de N.º ${rutinaActual.order} ${rutinaActual.competitor} en tu nombre. Mientras tanto esta rutina queda bloqueada en tu tablet para que no haya dos notas distintas.`}
+                      </p>
+                      <p className="text-[13px] text-[#a99c7e] mt-3">
+                        Se desbloquea sola cuando la mesa termine. Si creés que es un error, avisale al
+                        organizador.
+                      </p>
+                      {rutinaEsperada && rutinaEsperada.id !== rutinaActual.id && (
+                        <button
+                          onClick={() => irARutina(rutinaEsperada)}
+                          className="mt-5 w-full rounded-full btn-gold py-3.5 text-[14px] font-extrabold"
+                        >
+                          {`Ir a N.º ${rutinaEsperada.order} ${rutinaEsperada.competitor}`}
+                        </button>
+                      )}
+                    </div>
+                  </div>
+                )}
                 {confirmando && (
                   <div
                     className="fixed inset-0 z-[70] flex items-center justify-center bg-black/70 p-4 backdrop-blur-sm"
@@ -774,7 +815,7 @@ export default function PlanillaJuez() {
                 )}
                 <button
                   onClick={alEnviar}
-                  disabled={Boolean(rutinaActual.closed) || criteriosSinNota.length > 0}
+                  disabled={Boolean(rutinaActual.closed) || bloqueadaPorMesa || criteriosSinNota.length > 0}
                   className="mt-5 w-full rounded-full btn-gold py-4 text-[15px] font-extrabold transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
                 >
                   {rutinaActual.closed

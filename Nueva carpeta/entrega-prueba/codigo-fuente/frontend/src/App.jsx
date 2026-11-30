@@ -333,6 +333,29 @@ export default function App() {
   }, [notasEnCurso]);
   const notasPendientes = useNotasPendientes(codigoJuez);
 
+  // Mesa cargando la nota de un juez (Vista Juez): se marca en el evento para bloquear esa rutina
+  // en la tablet del juez y evitar dos notas distintas. Se libera al enviar o al salir.
+  const mesaEditando =
+    !codigoJuez &&
+    pantalla === "juez" &&
+    Boolean(juezActual && rutinaActual) &&
+    Object.keys(notasEnCurso).length > 0 &&
+    JSON.stringify(notasEnCurso) !== clavePuntajeGuardado;
+  useEffect(() => {
+    if (codigoJuez || !datosListos) return;
+    setEvento((anterior) => {
+      const actual = anterior.cargaMesa;
+      if (mesaEditando) {
+        if (actual?.judgeId === juezActual.id && actual?.routineId === rutinaActual.id) return anterior;
+        return {
+          ...anterior,
+          cargaMesa: { judgeId: juezActual.id, routineId: rutinaActual.id, desde: new Date().toISOString() },
+        };
+      }
+      return actual ? { ...anterior, cargaMesa: null } : anterior;
+    });
+  }, [mesaEditando, juezActual?.id, rutinaActual?.id, datosListos]);
+
   // Al abrir la planilla (o cambiar de juez en la mesa), ir a la primera rutina que le falta calificar.
   const juezUbicadoRef = useRef("");
   useEffect(() => {

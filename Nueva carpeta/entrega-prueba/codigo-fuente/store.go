@@ -48,9 +48,6 @@ func openStore(path string) (*Store, error) {
 	}
 	err = crearTablasAcceso(db)
 	if err == nil {
-		err = crearTablaHistorial(db)
-	}
-	if err == nil {
 		err = crearTablaConflictos(db)
 	}
 	if err != nil {

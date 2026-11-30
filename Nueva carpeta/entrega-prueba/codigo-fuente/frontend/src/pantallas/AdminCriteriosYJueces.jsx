@@ -1,6 +1,6 @@
 // Configuración / Admin: criterios, jueces con sus enlaces y menú de desarrollador.
 import Dialogo from "../componentes/Dialogo.jsx";
-import { MAX_JUECES, generarId } from "../constantes.js";
+import { MAX_JUECES, generarId, inicialesEvento } from "../constantes.js";
 import { ajustarPesosA100, problemaCriterio, sumaPesos } from "../puntajes.js";
 import { useCallback, useEffect, useState } from "react";
 import { Copy, QrCode, RotateCcw, Trash2, X } from "lucide-react";
@@ -759,7 +759,7 @@ export default function AdminCriteriosYJueces() {
                           className="h-full w-full object-cover"
                         />
                       ) : (
-                        "MD"
+                        inicialesEvento(evento)
                       )}
                     </div>
                     <button

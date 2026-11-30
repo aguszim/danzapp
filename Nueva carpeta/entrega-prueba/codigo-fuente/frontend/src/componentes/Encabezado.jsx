@@ -1,5 +1,7 @@
 // Logo, título del evento y botón de modo día/noche.
+import { Maximize, Minimize, Moon, Sun } from "lucide-react";
 import { useApp } from "../contexto.js";
+import { inicialesEvento } from "../constantes.js";
 export default function Encabezado() {
   const {
     evento,
@@ -47,7 +49,11 @@ export default function Encabezado() {
             className="flex h-11 w-11 sm:h-[52px] sm:w-[52px] text-[18px] sm:text-[22px] shrink-0 items-center justify-center overflow-hidden rounded-[14px] sm:rounded-[18px] bg-panel text-oro font-black shadow-[0_8px_24px_rgba(0,0,0,0.35)] font-display border border-[var(--line)]"
             aria-label="Logo de la competencia"
           >
-            {logoUrl ? <img src={logoUrl} alt="Logo" className="h-full w-full object-cover" /> : "MD"}
+            {logoUrl ? (
+              <img src={logoUrl} alt="Logo" className="h-full w-full object-cover" />
+            ) : (
+              inicialesEvento(evento)
+            )}
           </div>
           <input
             ref={inputLogoRef}
@@ -110,10 +116,14 @@ export default function Encabezado() {
               aria-pressed={pantallaCompleta}
               aria-label={pantallaCompleta ? "Salir de pantalla completa" : "Pantalla completa"}
               title={pantallaCompleta ? "Salir de pantalla completa" : "Pantalla completa"}
-              className="btn-secondary rounded-full h-11 min-w-11 px-3 sm:px-4 text-[12px] font-bold"
+              className="btn-secondary inline-flex items-center justify-center gap-1.5 rounded-full h-11 min-w-11 px-3 sm:px-4 text-[12px] font-bold"
             >
-              <span aria-hidden="true">⛶</span>
-              <span className="hidden md:inline">{pantallaCompleta ? " Salir" : " Pantalla completa"}</span>
+              {pantallaCompleta ? (
+                <Minimize size={18} aria-hidden="true" />
+              ) : (
+                <Maximize size={18} aria-hidden="true" />
+              )}
+              <span className="hidden md:inline">{pantallaCompleta ? "Salir" : "Pantalla completa"}</span>
             </button>
             <button
               type="button"
@@ -121,10 +131,10 @@ export default function Encabezado() {
               aria-pressed={modoDia}
               aria-label={modoDia ? "Cambiar a modo noche" : "Cambiar a modo día"}
               title={modoDia ? "Cambiar a modo noche" : "Cambiar a modo día"}
-              className="btn-secondary rounded-full h-11 min-w-11 px-3 sm:px-4 text-[12px] font-extrabold uppercase tracking-[0.12em]"
+              className="btn-secondary inline-flex items-center justify-center gap-1.5 rounded-full h-11 min-w-11 px-3 sm:px-4 text-[12px] font-extrabold uppercase tracking-[0.12em]"
             >
-              <span aria-hidden="true">{modoDia ? "🌙" : "☀️"}</span>
-              <span className="hidden md:inline">{modoDia ? " Modo noche" : " Modo día"}</span>
+              {modoDia ? <Moon size={18} aria-hidden="true" /> : <Sun size={18} aria-hidden="true" />}
+              <span className="hidden md:inline">{modoDia ? "Modo noche" : "Modo día"}</span>
             </button>
           </div>
         </div>

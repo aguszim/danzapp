@@ -153,3 +153,15 @@ export const MOSTRAR_TODO = { total: true, breakdown: true, position: true, judg
 /** Dos rutinas son duplicadas si tienen el mismo competidor y la misma coreografía (sin importar mayúsculas). */
 export const claveDuplicado = (competidor, coreografia) =>
   `${competidor.trim().toLowerCase()}|${coreografia.trim().toLowerCase()}`;
+
+/** Iniciales para el recuadro del logo cuando no hay imagen: "Mendoza Salsa Fest" → "MS". */
+export function inicialesEvento(evento) {
+  const nombre = [evento.titleFirst, evento.titleSecond].filter(Boolean).join(" ") || evento.name || "";
+  const iniciales = nombre
+    .split(/\s+/)
+    .filter((palabra) => /^[\p{L}\p{N}]/u.test(palabra) && !/^(de|del|la|las|el|los|y)$/i.test(palabra))
+    .slice(0, 2)
+    .map((palabra) => [...palabra][0].toUpperCase())
+    .join("");
+  return iniciales || "DZ";
+}

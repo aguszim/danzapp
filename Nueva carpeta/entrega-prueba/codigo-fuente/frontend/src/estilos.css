@@ -387,4 +387,10 @@ html.dia select.input-warm option{background:#ffffff;color:#2a2116}
 html.dia [class*='shadow-[0_']{box-shadow:0 10px 30px rgba(80,60,20,.10)!important}
 /* === FIN MODO DIA === */
 
+@media (prefers-reduced-motion:reduce){
+  html{scroll-behavior:auto}
+  .animate-pulse{animation:none}
+  .transition-all{transition:none}
+}
+
 @tailwind variants;

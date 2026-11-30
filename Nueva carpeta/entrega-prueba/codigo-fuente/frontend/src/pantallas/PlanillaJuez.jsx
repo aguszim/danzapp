@@ -631,7 +631,7 @@ export default function PlanillaJuez() {
                           className="mt-4 flex w-full items-center justify-center gap-2 rounded-full btn-gold py-4 text-[15px] font-extrabold"
                         >
                           <Mic size={18} />
-                          {" ● Grabar voz"}
+                          {" Grabar voz"}
                         </button>
                       ) : estadoGrabacion === "recording" ? (
                         <div className="mt-4 grid grid-cols-2 gap-2">
@@ -640,14 +640,14 @@ export default function PlanillaJuez() {
                             className="flex items-center justify-center gap-2 rounded-full btn-secondary py-3.5 text-[13px] font-bold"
                           >
                             <Pause size={16} />
-                            {" ⏸ Pausar / Cortar"}
+                            {" Pausar / Cortar"}
                           </button>
                           <button
                             onClick={detenerGrabacion}
                             className="flex items-center justify-center gap-2 rounded-full bg-oro py-3.5 text-[13px] font-extrabold text-sobre-oro"
                           >
                             <Square size={15} />
-                            {" ■ Detener"}
+                            {" Detener"}
                           </button>
                         </div>
                       ) : estadoGrabacion === "paused" ? (
@@ -657,14 +657,14 @@ export default function PlanillaJuez() {
                             className="flex items-center justify-center gap-2 rounded-full btn-gold py-3.5 text-[13px] font-extrabold"
                           >
                             <Play size={16} />
-                            {" ▶ Reanudar"}
+                            {" Reanudar"}
                           </button>
                           <button
                             onClick={detenerGrabacion}
                             className="flex items-center justify-center gap-2 rounded-full btn-secondary py-3.5 text-[13px] font-bold"
                           >
                             <Square size={15} />
-                            {" ■ Detener"}
+                            {" Detener"}
                           </button>
                         </div>
                       ) : (

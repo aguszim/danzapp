@@ -63,6 +63,14 @@ const vivoGuardado = (() => {
 })();
 const recordado = (clave, inicial) => (vivoGuardado[clave] !== undefined ? vivoGuardado[clave] : inicial);
 
+/** Reglas @font-face ya cargadas en la app, para copiarlas a la ventana de proyección. */
+const reglasDeFuentes = () =>
+  [...document.styleSheets]
+    .flatMap((hoja) => [...hoja.cssRules])
+    .filter((regla) => regla instanceof CSSFontFaceRule)
+    .map((regla) => regla.cssText)
+    .join("");
+
 export default function App() {
   const [pantalla, setPantalla] = useState(codigoJuez ? "juez" : "admin");
 
@@ -502,7 +510,7 @@ export default function App() {
         ventana.document.body.innerHTML = `<div class="wrap">${contenido}</div>`;
       } else {
         ventana.document.open();
-        ventana.document.write(documentoProyeccion(evento.name, contenido));
+        ventana.document.write(documentoProyeccion(evento.name, contenido, reglasDeFuentes()));
         ventana.document.close();
         ventana.focus();
         mostrarAviso("Proyección abierta en pestaña nueva");

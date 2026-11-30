@@ -52,10 +52,10 @@ export default function DialogoQrJuez({ nombre, enlace, onCerrar, nota }) {
         ) : (
           <p className="text-[13px] text-tenue mt-5">No se pudo generar el QR. Usá el botón Copiar link.</p>
         )}
-        <code className="block w-full min-w-0 break-all bg-campo text-tinta-2 border border-realce rounded-[14px] px-3 py-2 text-[11px] mt-5">
+        <code className="block w-full min-w-0 break-all bg-campo text-tinta-2 border border-realce rounded-[14px] px-3 py-2 text-[12px] mt-5">
           {enlace}
         </code>
-        <p className="mt-2 text-[11px] leading-snug text-tenue">
+        <p className="mt-2 text-[12px] leading-snug text-tenue">
           {nota || "El código es personal: mostralo solo a este juez. La tablet debe estar en la misma red."}
         </p>
       </div>

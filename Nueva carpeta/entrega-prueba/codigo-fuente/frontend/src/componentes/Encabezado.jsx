@@ -69,7 +69,7 @@ export default function Encabezado() {
           />
           <div className="min-w-0 flex-1">
             {evento.subtitle.trim() && (
-              <div className="text-[10px] sm:text-[11px] font-extrabold uppercase tracking-[0.28em] text-oro leading-tight truncate">
+              <div className="text-[12px] sm:text-[12px] font-extrabold uppercase tracking-[0.16em] text-oro leading-tight truncate">
                 {evento.subtitle}
               </div>
             )}

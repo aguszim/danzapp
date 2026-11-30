@@ -380,7 +380,7 @@ export default function Organizador() {
             {rutina.competitor}
           </button>
           {saltada && (
-            <span className="mt-1 inline-block rounded-full border border-oro bg-realce px-2 py-0.5 text-[9px] font-extrabold tracking-widest text-oro">
+            <span className="mt-1 inline-block rounded-full border border-oro bg-realce px-2 py-0.5 text-[12px] font-extrabold tracking-wider text-oro">
               SALTEADA
             </span>
           )}
@@ -390,7 +390,7 @@ export default function Organizador() {
                 .filter((juez) => puntajes[juez.id]?.[rutina.id]?.outOfOrder)
                 .map((juez) => juez.name)
                 .join(", ")}`}
-              className="mt-1 inline-block rounded-full border border-tenue bg-panel px-2 py-0.5 text-[9px] font-extrabold tracking-widest text-tinta-2"
+              className="mt-1 inline-block rounded-full border border-tenue bg-panel px-2 py-0.5 text-[12px] font-extrabold tracking-wider text-tinta-2"
             >
               FUERA DE ORDEN
             </span>
@@ -429,7 +429,7 @@ export default function Organizador() {
           </div>
           {completa ? (
             <p
-              className="mt-1.5 text-[11px] font-extrabold"
+              className="mt-1.5 text-[12px] font-extrabold"
               style={{
                 color: "rgb(var(--fg-exito))",
               }}
@@ -437,13 +437,13 @@ export default function Organizador() {
               Completa
             </p>
           ) : (
-            <p className="mt-1.5 text-[11px] font-bold text-oro">
+            <p className="mt-1.5 text-[12px] font-bold text-oro">
               {"Falta: "}
               {faltantes.map((item) => item.name).join(", ") || "—"}
             </p>
           )}
           {juecesSinAudio(rutina).length > 0 && (
-            <p className="mt-1 text-[11px] font-bold text-tenue">
+            <p className="mt-1 text-[12px] font-bold text-tenue">
               {"Sin audio: "}
               {juecesSinAudio(rutina)
                 .map((item) => item.name)
@@ -455,10 +455,10 @@ export default function Organizador() {
         <td className="py-4 font-display font-black text-[16px]">
           {fila.rank ? `${fila.rank}º` : "—"}
           {fila.rank && !completa && (
-            <span className="block font-body text-[10px] font-bold text-oro">provisional</span>
+            <span className="block font-body text-[12px] font-bold text-oro">provisional</span>
           )}
           {fila.rank && fila.tied && (
-            <span className="block font-body text-[10px] font-bold text-tenue">empate</span>
+            <span className="block font-body text-[12px] font-bold text-tenue">empate</span>
           )}
         </td>
         <td onClick={(e) => e.stopPropagation()} className="py-4">
@@ -466,20 +466,20 @@ export default function Organizador() {
             <button
               onClick={() => enviarAEscena(enEscenaId === rutina.id ? null : rutina)}
               aria-pressed={enEscenaId === rutina.id}
-              className={`rounded-full px-3.5 py-1.5 text-[11px] font-bold border ${enEscenaId === rutina.id ? "btn-gold" : "btn-secondary border-[var(--line)]"}`}
+              className={`rounded-full px-3.5 py-1.5 text-[12px] font-bold border ${enEscenaId === rutina.id ? "btn-gold" : "btn-secondary border-[var(--line)]"}`}
             >
               {enEscenaId === rutina.id ? "● En escena" : "A escena"}
             </button>
             <button
               onClick={() => publicarRutina(rutina.id)}
-              className="rounded-full btn-gold px-3.5 py-1.5 text-[11px] font-bold flex items-center gap-1"
+              className="rounded-full btn-gold px-3.5 py-1.5 text-[12px] font-bold flex items-center gap-1"
             >
               <Megaphone size={12} />
               {" Publicar"}
             </button>
             <button
               onClick={() => alternarCategoriaCerrada(rutina)}
-              className="rounded-full border border-[var(--line)] btn-secondary px-3.5 py-1.5 text-[11px] font-bold"
+              className="rounded-full border border-[var(--line)] btn-secondary px-3.5 py-1.5 text-[12px] font-bold"
             >
               {rutina.closed ? "Reabrir categoría" : "Cerrar categoría"}
             </button>
@@ -492,7 +492,7 @@ export default function Organizador() {
     <div className="space-y-6">
       <div className="flex flex-wrap justify-between gap-4 items-end">
         <div>
-          <p className="text-[11px] font-extrabold tracking-[0.28em] uppercase text-oro">
+          <p className="text-[12px] font-extrabold tracking-[0.16em] uppercase text-oro">
             Control en vivo · mesa organizadora
           </p>
           <h1 className="font-display text-[38px] sm:text-[48px] leading-[0.9] tracking-tight font-black mt-1">
@@ -544,7 +544,7 @@ export default function Organizador() {
       <ConflictosNotas />
       <div className="rounded-[20px] border border-[var(--line)] bg-[var(--card)] p-4 flex flex-wrap items-center justify-between gap-3">
         <p className="text-[14px]">
-          <span className="text-[11px] font-extrabold uppercase tracking-[0.14em] text-oro mr-2">
+          <span className="text-[12px] font-extrabold uppercase tracking-[0.14em] text-oro mr-2">
             En escena
           </span>
           {rutinaEnEscena ? (
@@ -588,7 +588,7 @@ export default function Organizador() {
         </div>
       )}
       <div>
-        <p className="mb-3 text-[11px] font-extrabold uppercase tracking-[0.14em] text-[var(--muted)]">
+        <p className="mb-3 text-[12px] font-extrabold uppercase tracking-[0.14em] text-[var(--muted)]">
           {hayFiltrosOrg ? "Líderes por categoría · " + descripcionFiltrosOrg : "Líderes por categoría"}
         </p>
         <div className="space-y-3">
@@ -598,7 +598,7 @@ export default function Organizador() {
                 <p className="text-[12px] font-extrabold text-oro">{grupo.label}</p>
                 <button
                   onClick={() => mostrarGanadores(grupo.key)}
-                  className="rounded-full btn-secondary px-3 py-1.5 text-[11px] font-bold flex items-center gap-1"
+                  className="rounded-full btn-secondary px-3 py-1.5 text-[12px] font-bold flex items-center gap-1"
                 >
                   <Trophy size={12} />
                   {" Podio al vivo"}
@@ -617,7 +617,7 @@ export default function Organizador() {
                       <p className="font-display font-bold leading-tight truncate text-[15px]">
                         {fila.routine.name}
                       </p>
-                      <p className="text-[11px] text-[var(--muted)]">
+                      <p className="text-[12px] text-[var(--muted)]">
                         {fila.routine.academy}
                         {" · "}
                         {fila.total.toFixed(2)}%{!fila.complete && " · provisional"}
@@ -688,19 +688,19 @@ export default function Organizador() {
               </span>
             </p>
           </div>
-          <p className="mt-5 text-[10px] font-extrabold uppercase tracking-[0.28em] text-oro">
+          <p className="mt-5 text-[12px] font-extrabold uppercase tracking-[0.16em] text-oro">
             Filtros por categoría · se combinan entre sí
           </p>
           <div className="grid gap-4 mt-3 sm:grid-cols-3">
             <div>
-              <p className="text-[11px] font-extrabold uppercase tracking-[0.14em] text-[var(--muted)]">
+              <p className="text-[12px] font-extrabold uppercase tracking-[0.14em] text-[var(--muted)]">
                 Edad
               </p>
               <div className="flex flex-wrap gap-1.5 mt-2">
                 {["Todas", ...opcionesDeGrupo(categorias, rutinas, "edad")].map((item) => (
                   <button
                     onClick={() => setFiltroOrgEdad(item)}
-                    className="rounded-full px-3 py-2 text-[11px] font-bold border"
+                    className="rounded-full px-3 py-2 text-[12px] font-bold border"
                     style={estiloFiltro(filtroOrgEdad === item)}
                     key={item}
                   >
@@ -710,14 +710,14 @@ export default function Organizador() {
               </div>
             </div>
             <div>
-              <p className="text-[11px] font-extrabold uppercase tracking-[0.14em] text-[var(--muted)]">
+              <p className="text-[12px] font-extrabold uppercase tracking-[0.14em] text-[var(--muted)]">
                 Estilo
               </p>
               <div className="flex flex-wrap gap-1.5 mt-2">
                 {["Todos", ...opcionesDeGrupo(categorias, rutinas, "estilo")].map((item) => (
                   <button
                     onClick={() => setFiltroOrgEstilo(item)}
-                    className="rounded-full px-3 py-2 text-[11px] font-bold border"
+                    className="rounded-full px-3 py-2 text-[12px] font-bold border"
                     style={estiloFiltro(filtroOrgEstilo === item)}
                     key={item}
                   >
@@ -727,14 +727,14 @@ export default function Organizador() {
               </div>
             </div>
             <div>
-              <p className="text-[11px] font-extrabold uppercase tracking-[0.14em] text-[var(--muted)]">
+              <p className="text-[12px] font-extrabold uppercase tracking-[0.14em] text-[var(--muted)]">
                 Modalidad
               </p>
               <div className="flex flex-wrap gap-1.5 mt-2">
                 {["Todas", ...opcionesDeGrupo(categorias, rutinas, "modalidad")].map((item) => (
                   <button
                     onClick={() => setFiltroOrgModalidad(item)}
-                    className="rounded-full px-3 py-2 text-[11px] font-bold border"
+                    className="rounded-full px-3 py-2 text-[12px] font-bold border"
                     style={estiloFiltro(filtroOrgModalidad === item)}
                     key={item}
                   >
@@ -745,7 +745,7 @@ export default function Organizador() {
             </div>
           </div>
           <div className="mt-5 flex flex-wrap items-center gap-3">
-            <p className="text-[11px] font-extrabold uppercase tracking-[0.14em] text-[var(--muted)]">
+            <p className="text-[12px] font-extrabold uppercase tracking-[0.14em] text-[var(--muted)]">
               Ordenar vista por:
             </p>
             <div
@@ -809,31 +809,31 @@ export default function Organizador() {
             <table className="w-full min-w-[920px] text-[13px]">
               <thead>
                 <tr className="text-left border-b border-[var(--line)]">
-                  <th className="py-3 text-[10px] font-extrabold uppercase tracking-[0.14em] text-[var(--muted)]">
+                  <th className="py-3 text-[12px] font-extrabold uppercase tracking-[0.14em] text-[var(--muted)]">
                     Orden
                   </th>
-                  <th className="py-3 text-[10px] font-extrabold uppercase tracking-[0.14em] text-[var(--muted)]">
+                  <th className="py-3 text-[12px] font-extrabold uppercase tracking-[0.14em] text-[var(--muted)]">
                     Competidor
                   </th>
-                  <th className="py-3 text-[10px] font-extrabold uppercase tracking-[0.14em] text-[var(--muted)]">
+                  <th className="py-3 text-[12px] font-extrabold uppercase tracking-[0.14em] text-[var(--muted)]">
                     Coreo
                   </th>
-                  <th className="py-3 text-[10px] font-extrabold uppercase tracking-[0.14em] text-[var(--muted)]">
+                  <th className="py-3 text-[12px] font-extrabold uppercase tracking-[0.14em] text-[var(--muted)]">
                     Academia
                   </th>
-                  <th className="py-3 text-[10px] font-extrabold uppercase tracking-[0.14em] text-[var(--muted)]">
+                  <th className="py-3 text-[12px] font-extrabold uppercase tracking-[0.14em] text-[var(--muted)]">
                     Categorías
                   </th>
-                  <th className="py-3 text-[10px] font-extrabold uppercase tracking-[0.14em] text-[var(--muted)]">
+                  <th className="py-3 text-[12px] font-extrabold uppercase tracking-[0.14em] text-[var(--muted)]">
                     Progreso
                   </th>
-                  <th className="py-3 text-[10px] font-extrabold uppercase tracking-[0.14em] text-[var(--muted)]">
+                  <th className="py-3 text-[12px] font-extrabold uppercase tracking-[0.14em] text-[var(--muted)]">
                     Total
                   </th>
-                  <th className="py-3 text-[10px] font-extrabold uppercase tracking-[0.14em] text-[var(--muted)]">
+                  <th className="py-3 text-[12px] font-extrabold uppercase tracking-[0.14em] text-[var(--muted)]">
                     Puesto
                   </th>
-                  <th className="py-3 text-[10px] font-extrabold uppercase tracking-[0.14em] text-[var(--muted)]">
+                  <th className="py-3 text-[12px] font-extrabold uppercase tracking-[0.14em] text-[var(--muted)]">
                     Acciones
                   </th>
                 </tr>
@@ -845,7 +845,7 @@ export default function Organizador() {
                         <tr className="bg-realce">
                           <td
                             colSpan={9}
-                            className="py-3 px-3 text-center text-[12px] font-extrabold uppercase tracking-[0.22em] text-oro"
+                            className="py-3 px-3 text-center text-[12px] font-extrabold uppercase tracking-[0.14em] text-oro"
                           >
                             {"— "}
                             {seccion.label}
@@ -860,7 +860,7 @@ export default function Organizador() {
             </table>
           </div>
         )}
-        <p className="text-[11px] text-[var(--muted)] mt-4">
+        <p className="text-[12px] text-[var(--muted)] mt-4">
           Fórmula: por criterio, (promedio − mínimo) / (máximo − mínimo) × peso %; el total es la suma, sobre
           100, redondeada a dos decimales
           {descartarExtremos ? " · con 4 notas o más se descarta una mínima y una máxima por criterio" : ""}
@@ -883,21 +883,21 @@ export default function Organizador() {
             <table className="w-full min-w-[520px] text-[13px]">
               <thead>
                 <tr className="text-left border-b border-[var(--line)]">
-                  <th className="py-3 text-[10px] font-extrabold uppercase tracking-[0.14em] text-tenue">
+                  <th className="py-3 text-[12px] font-extrabold uppercase tracking-[0.14em] text-tenue">
                     Juez
                   </th>
                   {criterios.map((criterio) => (
                     <th
-                      className="py-3 text-[10px] font-extrabold uppercase tracking-[0.14em] text-tenue"
+                      className="py-3 text-[12px] font-extrabold uppercase tracking-[0.14em] text-tenue"
                       key={criterio.id}
                     >
                       {criterio.name}
-                      <span className="block text-[10px] font-normal text-apagado normal-case tracking-normal">
+                      <span className="block text-[12px] font-normal text-apagado normal-case tracking-normal">
                         {Math.round(pesoPorcentual(criterio, criterios))} %
                       </span>
                     </th>
                   ))}
-                  <th className="py-3 text-[10px] font-extrabold uppercase tracking-[0.14em] text-tenue">
+                  <th className="py-3 text-[12px] font-extrabold uppercase tracking-[0.14em] text-tenue">
                     Devolución de voz
                   </th>
                 </tr>
@@ -910,7 +910,7 @@ export default function Organizador() {
                       <td className="py-3 font-bold">
                         {juez.name}
                         {juez.retired && (
-                          <span className="block text-[10px] font-normal text-tenue">retirado</span>
+                          <span className="block text-[12px] font-normal text-tenue">retirado</span>
                         )}
                       </td>
                       {criterios.map((criterio) => (
@@ -924,7 +924,7 @@ export default function Organizador() {
                           )}
                         </td>
                       ))}
-                      <td className="py-2 text-[11px] text-tenue min-w-[220px]">
+                      <td className="py-2 text-[12px] text-tenue min-w-[220px]">
                         {(() => {
                           const audio = audioDe(rutinaDetalleId, juez.id);
                           if (!audio) return nota ? <b className="text-oro">Sin audio</b> : "—";
@@ -988,7 +988,7 @@ export default function Organizador() {
                 <div>
                   <label
                     htmlFor="org-editar-nombre-del-competidor"
-                    className="text-[10px] font-extrabold uppercase tracking-[0.14em] text-oro"
+                    className="text-[12px] font-extrabold uppercase tracking-[0.14em] text-oro"
                   >
                     Nombre del competidor *
                   </label>
@@ -1007,7 +1007,7 @@ export default function Organizador() {
                 <div>
                   <label
                     htmlFor="org-editar-nombre-de-la-coreo"
-                    className="text-[10px] font-extrabold uppercase tracking-[0.14em] text-oro"
+                    className="text-[12px] font-extrabold uppercase tracking-[0.14em] text-oro"
                   >
                     Nombre de la coreo (opcional)
                   </label>
@@ -1026,7 +1026,7 @@ export default function Organizador() {
                 <div>
                   <label
                     htmlFor="org-editar-academia"
-                    className="text-[10px] font-extrabold uppercase tracking-[0.14em] text-oro"
+                    className="text-[12px] font-extrabold uppercase tracking-[0.14em] text-oro"
                   >
                     Academia
                   </label>
@@ -1045,7 +1045,7 @@ export default function Organizador() {
                 <div>
                   <label
                     htmlFor="org-editar-orden"
-                    className="text-[10px] font-extrabold uppercase tracking-[0.14em] text-oro"
+                    className="text-[12px] font-extrabold uppercase tracking-[0.14em] text-oro"
                   >
                     Orden
                   </label>
@@ -1067,7 +1067,7 @@ export default function Organizador() {
                 <div>
                   <label
                     htmlFor="org-editar-edad"
-                    className="text-[10px] font-extrabold uppercase tracking-[0.14em] text-oro"
+                    className="text-[12px] font-extrabold uppercase tracking-[0.14em] text-oro"
                   >
                     Edad
                   </label>
@@ -1090,7 +1090,7 @@ export default function Organizador() {
                 <div>
                   <label
                     htmlFor="org-editar-estilo"
-                    className="text-[10px] font-extrabold uppercase tracking-[0.14em] text-oro"
+                    className="text-[12px] font-extrabold uppercase tracking-[0.14em] text-oro"
                   >
                     Estilo
                   </label>
@@ -1113,7 +1113,7 @@ export default function Organizador() {
                 <div className="sm:col-span-2">
                   <label
                     htmlFor="org-editar-modalidad"
-                    className="text-[10px] font-extrabold uppercase tracking-[0.14em] text-oro"
+                    className="text-[12px] font-extrabold uppercase tracking-[0.14em] text-oro"
                   >
                     Modalidad
                   </label>

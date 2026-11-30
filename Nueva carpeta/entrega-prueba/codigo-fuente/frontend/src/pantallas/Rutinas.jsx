@@ -319,7 +319,7 @@ export default function Rutinas() {
                   empezarArrastre(e, rutina);
                 }
               }}
-              className={`inline-flex h-8 w-8 touch-none select-none items-center justify-center rounded-full text-[16px] leading-none ${arrastreDeshabilitado ? "cursor-not-allowed text-apagado opacity-60" : "cursor-grab text-tenue hover:bg-realce hover:text-oro active:cursor-grabbing active:text-oro"}`}
+              className={`inline-flex h-8 w-8 max-[1024px]:h-11 max-[1024px]:w-11 touch-none select-none items-center justify-center rounded-full text-[16px] leading-none ${arrastreDeshabilitado ? "cursor-not-allowed text-apagado opacity-60" : "cursor-grab text-tenue hover:bg-realce hover:text-oro active:cursor-grabbing active:text-oro"}`}
             >
               ⋮⋮
             </span>
@@ -352,7 +352,7 @@ export default function Rutinas() {
           <td className="font-bold font-body py-3">
             {rutina.competitor}
             {duplicada && (
-              <span className="ml-2 inline-block rounded-full border border-oro bg-realce px-2 py-0.5 text-[9px] font-extrabold tracking-widest text-oro">
+              <span className="ml-2 inline-block rounded-full border border-oro bg-realce px-2 py-0.5 text-[12px] font-extrabold tracking-wider text-oro">
                 DUPLICADO
               </span>
             )}
@@ -374,7 +374,7 @@ export default function Rutinas() {
           </td>
           <td className="py-3">
             <span
-              className="inline-block rounded-full px-2.5 py-1 text-[10px] font-extrabold uppercase tracking-wider"
+              className="inline-block rounded-full px-2.5 py-1 text-[12px] font-extrabold uppercase tracking-wider"
               style={
                 completa
                   ? {
@@ -397,7 +397,7 @@ export default function Rutinas() {
               <button
                 aria-label={`Editar ${rutina.competitor}`}
                 onClick={() => empezarEdicion(rutina)}
-                className="p-1.5 border border-[var(--line)] rounded-full bg-realce text-tinta-2 hover:bg-realce-fuerte"
+                className="inline-flex items-center justify-center min-h-8 min-w-8 max-[1024px]:min-w-11 border border-[var(--line)] rounded-full bg-realce text-tinta-2 hover:bg-realce-fuerte"
               >
                 <Pencil size={14} />
               </button>
@@ -406,7 +406,7 @@ export default function Rutinas() {
                 title={arrastreDeshabilitado ? "Para cambiar el orden, volvé a Ordenar por Orden" : "Subir"}
                 disabled={arrastreDeshabilitado}
                 onClick={() => moverRutina(rutina.id, -1)}
-                className="p-1.5 border border-[var(--line)] rounded-full bg-realce text-tinta-2 hover:bg-realce-fuerte disabled:opacity-40 disabled:cursor-not-allowed"
+                className="inline-flex items-center justify-center min-h-8 min-w-8 max-[1024px]:min-w-11 border border-[var(--line)] rounded-full bg-realce text-tinta-2 hover:bg-realce-fuerte disabled:opacity-40 disabled:cursor-not-allowed"
               >
                 <ArrowUp size={14} />
               </button>
@@ -415,7 +415,7 @@ export default function Rutinas() {
                 title={arrastreDeshabilitado ? "Para cambiar el orden, volvé a Ordenar por Orden" : "Bajar"}
                 disabled={arrastreDeshabilitado}
                 onClick={() => moverRutina(rutina.id, 1)}
-                className="p-1.5 border border-[var(--line)] rounded-full bg-realce text-tinta-2 hover:bg-realce-fuerte disabled:opacity-40 disabled:cursor-not-allowed"
+                className="inline-flex items-center justify-center min-h-8 min-w-8 max-[1024px]:min-w-11 border border-[var(--line)] rounded-full bg-realce text-tinta-2 hover:bg-realce-fuerte disabled:opacity-40 disabled:cursor-not-allowed"
               >
                 <ArrowDown size={14} />
               </button>
@@ -438,7 +438,7 @@ export default function Rutinas() {
                       ),
                   });
                 }}
-                className="p-1.5 text-oro hover:bg-realce rounded-full"
+                className="inline-flex items-center justify-center min-h-8 min-w-8 max-[1024px]:min-w-11 text-oro hover:bg-realce rounded-full"
               >
                 <Trash2 size={14} />
               </button>
@@ -486,19 +486,19 @@ export default function Rutinas() {
               </button>
             ))}
           </div>
-          <p className="mt-5 text-[10px] font-extrabold uppercase tracking-[0.28em] text-oro">
+          <p className="mt-5 text-[12px] font-extrabold uppercase tracking-[0.16em] text-oro">
             Filtros por categoría · se combinan entre sí
           </p>
           <div className="grid gap-5 mt-3 sm:grid-cols-2 lg:grid-cols-3">
             <div className="min-w-0">
-              <p className="text-[11px] font-extrabold uppercase tracking-[0.14em] text-[var(--muted)]">
+              <p className="text-[12px] font-extrabold uppercase tracking-[0.14em] text-[var(--muted)]">
                 Edad
               </p>
               <div className="flex flex-wrap gap-2.5 mt-2">
                 {["Todas", ...opcionesDeGrupo(categorias, rutinas, "edad")].map((item) => (
                   <button
                     onClick={() => setFiltroRutinasEdad(item)}
-                    className="rounded-full px-3 py-2 text-[11px] font-bold border"
+                    className="rounded-full px-3 py-2 text-[12px] font-bold border"
                     style={estiloFiltro(filtroRutinasEdad === item)}
                     key={item}
                   >
@@ -508,14 +508,14 @@ export default function Rutinas() {
               </div>
             </div>
             <div className="min-w-0">
-              <p className="text-[11px] font-extrabold uppercase tracking-[0.14em] text-[var(--muted)]">
+              <p className="text-[12px] font-extrabold uppercase tracking-[0.14em] text-[var(--muted)]">
                 Estilo
               </p>
               <div className="flex flex-wrap gap-2.5 mt-2">
                 {["Todos", ...opcionesDeGrupo(categorias, rutinas, "estilo")].map((item) => (
                   <button
                     onClick={() => setFiltroRutinasEstilo(item)}
-                    className="rounded-full px-3 py-2 text-[11px] font-bold border"
+                    className="rounded-full px-3 py-2 text-[12px] font-bold border"
                     style={estiloFiltro(filtroRutinasEstilo === item)}
                     key={item}
                   >
@@ -525,14 +525,14 @@ export default function Rutinas() {
               </div>
             </div>
             <div className="min-w-0">
-              <p className="text-[11px] font-extrabold uppercase tracking-[0.14em] text-[var(--muted)]">
+              <p className="text-[12px] font-extrabold uppercase tracking-[0.14em] text-[var(--muted)]">
                 Modalidad
               </p>
               <div className="flex flex-wrap gap-2.5 mt-2">
                 {["Todas", ...opcionesDeGrupo(categorias, rutinas, "modalidad")].map((item) => (
                   <button
                     onClick={() => setFiltroRutinasModalidad(item)}
-                    className="rounded-full px-3 py-2 text-[11px] font-bold border"
+                    className="rounded-full px-3 py-2 text-[12px] font-bold border"
                     style={estiloFiltro(filtroRutinasModalidad === item)}
                     key={item}
                   >
@@ -547,7 +547,7 @@ export default function Rutinas() {
           <div>
             <label
               htmlFor="rutina-nueva-nombre-del-competidor"
-              className="text-[10px] font-extrabold uppercase tracking-[0.14em] text-[var(--muted)]"
+              className="text-[12px] font-extrabold uppercase tracking-[0.14em] text-[var(--muted)]"
             >
               Nombre del competidor *
             </label>
@@ -572,7 +572,7 @@ export default function Rutinas() {
           <div>
             <label
               htmlFor="rutina-nueva-nombre-de-la-coreo"
-              className="text-[10px] font-extrabold uppercase tracking-[0.14em] text-[var(--muted)]"
+              className="text-[12px] font-extrabold uppercase tracking-[0.14em] text-[var(--muted)]"
             >
               Nombre de la coreo (opcional)
             </label>
@@ -681,7 +681,7 @@ export default function Rutinas() {
           </div>
         )}
         <div className="mt-6 flex flex-wrap items-center gap-3">
-          <p className="text-[11px] font-extrabold uppercase tracking-[0.14em] text-[var(--muted)]">
+          <p className="text-[12px] font-extrabold uppercase tracking-[0.14em] text-[var(--muted)]">
             Ordenar vista por:
           </p>
           <div role="group" aria-label="Ordenar vista por" className="flex flex-wrap gap-1.5">
@@ -722,28 +722,28 @@ export default function Rutinas() {
             <table className="w-full min-w-[760px] lg:min-w-0 text-[13px]">
               <thead>
                 <tr className="text-left border-b border-[var(--line)]">
-                  <th className="py-3 pr-1 text-[10px] font-extrabold uppercase tracking-[0.14em] text-[var(--muted)]">
+                  <th className="py-3 pr-1 text-[12px] font-extrabold uppercase tracking-[0.14em] text-[var(--muted)]">
                     <span className="sr-only">Arrastrar</span>
                   </th>
-                  <th className="py-3 text-[10px] font-extrabold uppercase tracking-[0.14em] text-[var(--muted)]">
+                  <th className="py-3 text-[12px] font-extrabold uppercase tracking-[0.14em] text-[var(--muted)]">
                     Orden
                   </th>
-                  <th className="py-3 text-[10px] font-extrabold uppercase tracking-[0.14em] text-[var(--muted)]">
+                  <th className="py-3 text-[12px] font-extrabold uppercase tracking-[0.14em] text-[var(--muted)]">
                     Competidor
                   </th>
-                  <th className="py-3 text-[10px] font-extrabold uppercase tracking-[0.14em] text-[var(--muted)]">
+                  <th className="py-3 text-[12px] font-extrabold uppercase tracking-[0.14em] text-[var(--muted)]">
                     Coreo
                   </th>
-                  <th className="py-3 text-[10px] font-extrabold uppercase tracking-[0.14em] text-[var(--muted)]">
+                  <th className="py-3 text-[12px] font-extrabold uppercase tracking-[0.14em] text-[var(--muted)]">
                     Academia
                   </th>
-                  <th className="py-3 text-[10px] font-extrabold uppercase tracking-[0.14em] text-[var(--muted)]">
+                  <th className="py-3 text-[12px] font-extrabold uppercase tracking-[0.14em] text-[var(--muted)]">
                     Categorías
                   </th>
-                  <th className="py-3 text-[10px] font-extrabold uppercase tracking-[0.14em] text-[var(--muted)]">
+                  <th className="py-3 text-[12px] font-extrabold uppercase tracking-[0.14em] text-[var(--muted)]">
                     Estado
                   </th>
-                  <th className="py-3 text-[10px] font-extrabold uppercase tracking-[0.14em] text-[var(--muted)]">
+                  <th className="py-3 text-[12px] font-extrabold uppercase tracking-[0.14em] text-[var(--muted)]">
                     Acciones
                   </th>
                 </tr>
@@ -755,7 +755,7 @@ export default function Rutinas() {
                         <tr className="bg-realce">
                           <td
                             colSpan={8}
-                            className="py-3 px-3 text-center text-[12px] font-extrabold uppercase tracking-[0.22em] text-oro"
+                            className="py-3 px-3 text-center text-[12px] font-extrabold uppercase tracking-[0.14em] text-oro"
                           >
                             {"— "}
                             {seccion.label}
@@ -792,7 +792,7 @@ export default function Rutinas() {
                 <div>
                   <label
                     htmlFor="rutina-editar-nombre-del-competidor"
-                    className="text-[10px] font-extrabold uppercase tracking-[0.14em] text-oro"
+                    className="text-[12px] font-extrabold uppercase tracking-[0.14em] text-oro"
                   >
                     Nombre del competidor *
                   </label>
@@ -811,7 +811,7 @@ export default function Rutinas() {
                 <div>
                   <label
                     htmlFor="rutina-editar-nombre-de-la-coreo"
-                    className="text-[10px] font-extrabold uppercase tracking-[0.14em] text-oro"
+                    className="text-[12px] font-extrabold uppercase tracking-[0.14em] text-oro"
                   >
                     Nombre de la coreo (opcional)
                   </label>
@@ -830,7 +830,7 @@ export default function Rutinas() {
                 <div>
                   <label
                     htmlFor="rutina-editar-academia"
-                    className="text-[10px] font-extrabold uppercase tracking-[0.14em] text-oro"
+                    className="text-[12px] font-extrabold uppercase tracking-[0.14em] text-oro"
                   >
                     Academia
                   </label>
@@ -849,7 +849,7 @@ export default function Rutinas() {
                 <div>
                   <label
                     htmlFor="rutina-editar-orden"
-                    className="text-[10px] font-extrabold uppercase tracking-[0.14em] text-oro"
+                    className="text-[12px] font-extrabold uppercase tracking-[0.14em] text-oro"
                   >
                     Orden
                   </label>
@@ -871,7 +871,7 @@ export default function Rutinas() {
                 <div>
                   <label
                     htmlFor="rutina-editar-edad"
-                    className="text-[10px] font-extrabold uppercase tracking-[0.14em] text-oro"
+                    className="text-[12px] font-extrabold uppercase tracking-[0.14em] text-oro"
                   >
                     Edad
                   </label>
@@ -894,7 +894,7 @@ export default function Rutinas() {
                 <div>
                   <label
                     htmlFor="rutina-editar-estilo"
-                    className="text-[10px] font-extrabold uppercase tracking-[0.14em] text-oro"
+                    className="text-[12px] font-extrabold uppercase tracking-[0.14em] text-oro"
                   >
                     Estilo
                   </label>
@@ -917,7 +917,7 @@ export default function Rutinas() {
                 <div className="sm:col-span-2">
                   <label
                     htmlFor="rutina-editar-modalidad"
-                    className="text-[10px] font-extrabold uppercase tracking-[0.14em] text-oro"
+                    className="text-[12px] font-extrabold uppercase tracking-[0.14em] text-oro"
                   >
                     Modalidad
                   </label>

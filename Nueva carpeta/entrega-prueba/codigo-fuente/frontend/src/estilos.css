@@ -67,7 +67,8 @@
   --font-display:"Fraunces", Georgia, serif;
   --font-body:"Manrope", ui-sans-serif, system-ui, sans-serif;
   --shadow-soft:0 8px 32px rgba(0,0,0,0.35);
-  --pista:#2a2315;
+  --pista:#72664a;
+  --borde-control:#72664a;
   --borde-perilla:#12100c;
   --safe-area-inset-top: env(safe-area-inset-top, 0px);
 }
@@ -174,7 +175,7 @@ input[type="range"]{
 .chip{
   border-radius:999px;
   padding:5px 12px;
-  font-size:11px;
+  font-size:12px;
   font-weight:800;
   white-space:nowrap;
   letter-spacing:0.06em;
@@ -188,7 +189,7 @@ input[type="range"]{
 .pill{
   border-radius:999px;
   padding:6px 12px;
-  font-size:10px;
+  font-size:12px;
   font-weight:800;
   letter-spacing:0.10em;
   text-transform:uppercase;
@@ -212,7 +213,7 @@ input,select,textarea{
 /* Inputs */
 
 .input-warm{
-  border:1.5px solid var(--line);
+  border:1.5px solid var(--borde-control);
   background:#1a1711;
   color:#d8cdae;
   border-radius:14px;
@@ -226,11 +227,11 @@ input,select,textarea{
 }
 
 .input-warm::-moz-placeholder{
-  color:#6d6350
+  color:rgb(var(--fg-apagado))
 }
 
 .input-warm::placeholder{
-  color:#6d6350
+  color:rgb(var(--fg-apagado))
 }
 
 select.input-warm option{
@@ -368,13 +369,13 @@ tr.routine-drop-after > td{
 :root{
   color-scheme:dark;
   --bg-fondo:8 7 5; --bg-fondo-alt:10 9 7; --bg-tarjeta:14 12 9; --bg-hondo:18 16 12; --bg-panel:23 20 16; --bg-campo:26 23 17; --bg-realce-fuerte:36 29 16; --bg-realce:42 35 21; --bg-suave:43 37 25; --bg-exito-fondo:31 45 34; --bg-peligro-fondo:90 31 20; --bg-oro:233 184 79; --bg-oro-claro:247 214 127; --bg-exito:126 212 145; --bg-apagado:109 99 80;
-  --fg-tinta:221 210 184; --fg-tinta-2:216 205 174; --fg-tinta-3:203 191 159; --fg-tenue:169 156 126; --fg-apagado:109 99 80; --fg-oro:233 184 79; --fg-oro-claro:247 214 127; --fg-exito:126 212 145; --fg-peligro:224 122 95; --fg-peligro-sobre:255 217 207; --fg-sobre-oro:18 16 12;
+  --fg-tinta:221 210 184; --fg-tinta-2:216 205 174; --fg-tinta-3:203 191 159; --fg-tenue:169 156 126; --fg-apagado:140 129 105; --fg-oro:233 184 79; --fg-oro-claro:247 214 127; --fg-exito:126 212 145; --fg-peligro:224 122 95; --fg-peligro-sobre:255 217 207; --fg-sobre-oro:18 16 12;
   --bd-panel:23 20 16; --bd-realce:42 35 21; --bd-suave:43 37 25; --bd-oro:233 184 79; --bd-oro-claro:247 214 127; --bd-tenue:169 156 126; --bd-peligro:224 122 95;
 }
 html.dia{
-  color-scheme:light;--surface:#f6f1e6;--surface-2:#fffdf8;--card:#fffdf8;--card-2:#fbf7ef;--card-3:#ffffff;--line:#e2d5b8;--line-2:#e6d9bd;--line-3:#ddd0b2;--ink:#2a2116;--ink-2:#3a2f20;--ink-3:#4a3d2a;--muted:#6b5e44;--muted-2:#8a7d63;--accent:#c08a1e;--shadow-soft:0 8px 32px rgba(80,60,20,.12);--pista:#e6d9bd;--borde-perilla:#fffdf8;
+  color-scheme:light;--surface:#f6f1e6;--surface-2:#fffdf8;--card:#fffdf8;--card-2:#fbf7ef;--card-3:#ffffff;--line:#e2d5b8;--line-2:#e6d9bd;--line-3:#ddd0b2;--ink:#2a2116;--ink-2:#3a2f20;--ink-3:#4a3d2a;--muted:#6b5e44;--muted-2:#8a7d63;--accent:#c08a1e;--shadow-soft:0 8px 32px rgba(80,60,20,.12);--pista:#8c7a50;--borde-control:#8c7a50;--borde-perilla:#fffdf8;
   --bg-fondo:246 241 230; --bg-fondo-alt:243 237 224; --bg-tarjeta:255 253 248; --bg-hondo:239 230 210; --bg-panel:251 247 239; --bg-campo:255 255 255; --bg-realce-fuerte:236 223 194; --bg-realce:241 231 209; --bg-suave:239 228 204; --bg-exito-fondo:226 241 229; --bg-peligro-fondo:90 31 20; --bg-oro:233 184 79; --bg-oro-claro:247 214 127; --bg-exito:47 122 67; --bg-apagado:138 125 99;
-  --fg-tinta:42 33 22; --fg-tinta-2:58 47 32; --fg-tinta-3:74 61 42; --fg-tenue:107 94 68; --fg-apagado:138 125 99; --fg-oro:147 101 12; --fg-oro-claro:125 90 20; --fg-exito:47 122 67; --fg-peligro:168 67 42; --fg-peligro-sobre:255 217 207; --fg-sobre-oro:18 16 12;
+  --fg-tinta:42 33 22; --fg-tinta-2:58 47 32; --fg-tinta-3:74 61 42; --fg-tenue:107 94 68; --fg-apagado:111 99 71; --fg-oro:133 90 8; --fg-oro-claro:125 90 20; --fg-exito:47 122 67; --fg-peligro:168 67 42; --fg-peligro-sobre:255 217 207; --fg-sobre-oro:18 16 12;
   --bd-panel:229 217 190; --bd-realce:226 213 184; --bd-suave:221 208 178; --bd-oro:192 138 30; --bd-oro-claro:168 123 35; --bd-tenue:185 171 139; --bd-peligro:192 85 58;
 }
 html.dia .gold-text{background:linear-gradient(90deg,#c99a2e,#a87b23,#7d5a14);-webkit-background-clip:text;background-clip:text}
@@ -382,7 +383,6 @@ html.dia .btn-secondary{background:#f1e7d1;color:#3a2f20}
 html.dia .btn-secondary:hover{background:#ecdfc2}
 html.dia .chip,html.dia .pill{background:#f1e7d1;color:#3a2f20}
 html.dia .input-warm{background:#ffffff;color:#2a2116}
-html.dia .input-warm::placeholder{color:#9a8d72}
 html.dia select.input-warm option{background:#ffffff;color:#2a2116}
 html.dia [class*='shadow-[0_']{box-shadow:0 10px 30px rgba(80,60,20,.10)!important}
 /* === FIN MODO DIA === */

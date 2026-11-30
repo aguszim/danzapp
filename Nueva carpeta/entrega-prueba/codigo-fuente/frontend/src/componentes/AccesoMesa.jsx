@@ -4,7 +4,7 @@ import { KeyRound, LogOut } from "lucide-react";
 import { useApp } from "../contexto.js";
 
 export default function AccesoMesa() {
-  const { hostLan, mostrarAviso } = useApp();
+  const { hostLan, hostHttps, mostrarAviso } = useApp();
   const [sesion, setSesion] = useState(null); // { local, pinConfigurado }
   const [pin, setPin] = useState("");
   const [error, setError] = useState("");
@@ -53,10 +53,10 @@ export default function AccesoMesa() {
         {sesion.local
           ? "En esta computadora no se pide PIN. Desde otra computadora o tablet de la red, la mesa pide el PIN de administración."
           : "Estás usando la mesa desde otro dispositivo con el PIN. La sesión se mantiene hasta que la cierres o se cambie el PIN."}
-        {sesion.local && hostLan && (
+        {sesion.local && (hostHttps || hostLan) && (
           <>
             {" Dirección: "}
-            <code className="text-tinta-2">{`http://${hostLan}/`}</code>
+            <code className="text-tinta-2">{hostHttps ? `https://${hostHttps}/` : `http://${hostLan}/`}</code>
           </>
         )}
       </p>

@@ -1,6 +1,6 @@
 # DanzApp — código fuente
 
-Un servidor Go guarda el evento en SQLite y sirve la página web incluida en el ejecutable. Para exportar audios a MP3 necesita FFmpeg junto al ejecutable (o disponible en PATH).
+Un servidor Go guarda el evento en SQLite y sirve la página web incluida en el ejecutable. Los audios se exportan en MP3 desde el navegador de la mesa, sin programas externos.
 
 ```
 codigo-fuente/
@@ -105,7 +105,7 @@ Ver `.gitignore`.
 
 ## Exportación de audios MP3
 
-El ZIP convierte las grabaciones a MP3 de 96 kbit/s; los originales se conservan. La distribución de Linux x86-64 incluye `ffmpeg` junto a `danzapp-linux`: mantené ambos archivos juntos. Para Windows colocá `ffmpeg.exe` compatible junto a `DanzApp.exe`, o instalá FFmpeg con codificador libmp3lame en PATH. Si falta o falla la conversión, la descarga informa el error y no entrega un ZIP parcial. El FFmpeg incluido proviene de @ffmpeg-installer/linux-x64 4.1.0, distribuido bajo GPLv3.
+La conversión a MP3 la hace el navegador de la mesa (ver «Audios en MP3» más abajo); los originales se conservan en la carpeta `audios`.
 
 ## Audios en MP3
 
@@ -114,3 +114,9 @@ navegador de la mesa, con la librería `@breezystack/lamejs` (LGPL-3.0) incluida
 no hace falta FFmpeg ni en Windows ni en Linux. Si un audio no se puede convertir, va en su formato
 original y el ZIP trae un `LEEME` que lo explica. La ruta del servidor `/api/export/audios.zip` sigue
 disponible: usa FFmpeg si está junto al ejecutable y, si no, entrega los originales.
+
+## Mesa desde otro dispositivo
+
+Desde otro dispositivo de la red, la mesa solo se usa por HTTPS (`https://<IP>:3443`): si se entra por
+HTTP, el servidor redirige solo, y el PIN no se acepta por HTTP. Ese dispositivo tiene que tener instalado
+el certificado de DanzApp (asistente en `/instalar`). Las planillas de los jueces funcionan por HTTP o HTTPS.

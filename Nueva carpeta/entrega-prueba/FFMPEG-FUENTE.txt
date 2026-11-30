@@ -1,5 +1,0 @@
-FFmpeg está distribuido bajo la licencia GPL versión 3; ver LICENCIA-FFMPEG.txt.
-Binario para Linux x86-64: @ffmpeg-installer/linux-x64 versión 4.1.0 (FFmpeg 20181210-g0e8eb07980).
-Paquete: https://www.npmjs.com/package/@ffmpeg-installer/linux-x64/v/4.1.0
-Proveedor del binario y código fuente: https://www.johnvansickle.com/ffmpeg/
-Proyecto FFmpeg: https://ffmpeg.org/download.html

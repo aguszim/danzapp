@@ -15,7 +15,7 @@ Los audios se guardan en la carpeta «audios». En el Organizador se escuchan en
 Las notas se guardan en danzapp.db de esta carpeta y aparecen en el organizador. El enlace permite acceder a la planilla de ese juez: compartilo solo con él.
 
 USAR LA MESA DESDE OTRO DISPOSITIVO
-En esta computadora la mesa se usa sin PIN. Desde otra computadora o tablet de la red, abrí http://<IP de esta computadora>:3000/ e ingresá el PIN de administración. El PIN se cambia en Configuración / Admin («Usar la mesa desde otro dispositivo»); cambiarlo cierra las sesiones de los otros dispositivos. Si lo olvidás, cambialo desde esta computadora: no se borran notas ni configuración.
+En esta computadora la mesa se usa sin PIN. Desde otra computadora o tablet de la red, abrí https://<IP de esta computadora>:3443/ (si entrás por http, te redirige solo) e ingresá el PIN de administración. Ese dispositivo tiene que tener instalado el certificado de DanzApp (ver «Devoluciones de voz»); así el PIN no viaja sin cifrar por el Wi-Fi. El PIN se cambia en Configuración / Admin («Usar la mesa desde otro dispositivo»); cambiarlo cierra las sesiones de los otros dispositivos. Si lo olvidás, cambialo desde esta computadora: no se borran notas ni configuración.
 
 DURANTE LA COMPETENCIA
 - En el Organizador, «A escena» envía la rutina que está bailando a las tablets de los jueces. Si un juez está calificando otra, le aparece un aviso.

@@ -3,8 +3,8 @@ import { useApp } from "../contexto.js";
 export default function Navegacion() {
   const { pantalla, setPantalla } = useApp();
   return (
-    <nav className="sticky top-[var(--safe-area-inset-top)] z-50 bg-fondo/95 backdrop-blur border-b border-[var(--line)]">
-      <div className="w-full px-4 flex gap-6 sm:gap-8 overflow-x-auto no-scrollbar">
+    <nav className="sm:sticky top-[var(--safe-area-inset-top)] z-50 bg-fondo/95 backdrop-blur border-b border-[var(--line)]">
+      <div className="w-full px-4 flex flex-wrap gap-x-5 lg:gap-x-8">
         {[
           ["admin", "Configuración / Admin"],
           ["rutinas", "Rutinas"],
@@ -17,7 +17,7 @@ export default function Navegacion() {
           return (
             <button
               onClick={() => setPantalla(id)}
-              className={`relative whitespace-nowrap py-4 text-[11px] sm:text-[12px] font-extrabold uppercase tracking-[0.14em] transition-colors ${activa ? "text-oro" : "text-[var(--muted)] hover:text-[var(--ink)]"}`}
+              className={`relative whitespace-nowrap py-3 lg:py-4 text-[12px] font-extrabold uppercase tracking-[0.14em] transition-colors ${activa ? "text-oro" : "text-[var(--muted)] hover:text-[var(--ink)]"}`}
               key={id}
             >
               {titulo}

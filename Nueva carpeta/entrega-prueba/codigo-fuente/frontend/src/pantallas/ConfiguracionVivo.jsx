@@ -120,7 +120,7 @@ export default function ConfiguracionVivo() {
         </div>
         <div className="grid gap-6 lg:grid-cols-2 mt-5">
           <div className="min-w-0">
-            <p id="vivo-modo" className="text-[10px] font-extrabold uppercase tracking-[0.28em] text-oro">
+            <p id="vivo-modo" className="text-[12px] font-extrabold uppercase tracking-[0.16em] text-oro">
               Modo
             </p>
             <div role="group" aria-labelledby="vivo-modo" className="flex flex-wrap gap-2.5 mt-2">
@@ -128,7 +128,7 @@ export default function ConfiguracionVivo() {
                 <button
                   onClick={() => setVivoModo(item)}
                   aria-pressed={vivoModo === item}
-                  className={`rounded-full px-3.5 py-2 text-[11px] font-bold border transition ${vivoModo === item ? "btn-gold" : "btn-secondary"}`}
+                  className={`rounded-full px-3.5 py-2 text-[12px] font-bold border transition ${vivoModo === item ? "btn-gold" : "btn-secondary"}`}
                   key={item}
                 >
                   {item}
@@ -139,7 +139,7 @@ export default function ConfiguracionVivo() {
           <div className="min-w-0">
             <p
               id="vivo-que-mostrar"
-              className="text-[10px] font-extrabold uppercase tracking-[0.28em] text-oro"
+              className="text-[12px] font-extrabold uppercase tracking-[0.16em] text-oro"
             >
               Qué mostrar
             </p>
@@ -148,7 +148,7 @@ export default function ConfiguracionVivo() {
                 <button
                   onClick={() => setVivoQueMostrar(item)}
                   aria-pressed={vivoQueMostrar === item}
-                  className={`rounded-full px-3.5 py-2 text-[11px] font-bold border transition ${vivoQueMostrar === item ? "btn-gold" : "btn-secondary"}`}
+                  className={`rounded-full px-3.5 py-2 text-[12px] font-bold border transition ${vivoQueMostrar === item ? "btn-gold" : "btn-secondary"}`}
                   key={item}
                 >
                   {item}
@@ -159,7 +159,7 @@ export default function ConfiguracionVivo() {
               <div className="mt-4">
                 <label
                   htmlFor="vivo-categoria"
-                  className="text-[10px] font-extrabold uppercase tracking-[0.28em] text-oro"
+                  className="text-[12px] font-extrabold uppercase tracking-[0.16em] text-oro"
                 >
                   Categoría
                 </label>
@@ -183,17 +183,20 @@ export default function ConfiguracionVivo() {
             )}
           </div>
           <div className="min-w-0">
-            <p className="text-[10px] font-extrabold uppercase tracking-[0.28em] text-oro">
+            <p className="text-[12px] font-extrabold uppercase tracking-[0.16em] text-oro">
               Mostrar / ocultar
             </p>
-            <div className="flex flex-wrap gap-2.5 mt-3 text-[11px] font-bold">
+            <div className="flex flex-wrap gap-2.5 mt-3 text-[12px] font-bold">
               {[
                 ["total", "Total"],
                 ["breakdown", "Desglose"],
                 ["position", "Puesto"],
                 ["judges", "Jueces"],
               ].map(([u, d]) => (
-                <label className="flex items-center gap-1.5 text-tenue" key={u}>
+                <label
+                  className="flex items-center gap-1.5 min-h-8 max-[1024px]:min-h-11 max-[1024px]:min-w-11 text-tenue"
+                  key={u}
+                >
                   <input
                     type="checkbox"
                     checked={vivoMostrar[u]}
@@ -213,7 +216,7 @@ export default function ConfiguracionVivo() {
         </div>
         <div className="mt-5 flex flex-wrap items-center justify-between gap-3 rounded-[18px] border border-[var(--line)] bg-panel p-4">
           <div>
-            <p className="text-[10px] font-extrabold uppercase tracking-[0.28em] text-oro">Vista previa</p>
+            <p className="text-[12px] font-extrabold uppercase tracking-[0.16em] text-oro">Vista previa</p>
             <p className="mt-1 text-[12px] text-tenue">
               Elegí qué previsualizar abajo, sin tapar nada. El banner y los resultados nunca se superponen.
             </p>
@@ -242,7 +245,7 @@ export default function ConfiguracionVivo() {
         <div className="mt-5 rounded-[18px] border border-[var(--line)] bg-panel p-4">
           <div className="flex flex-wrap items-center justify-between gap-3">
             <div>
-              <p className="text-[10px] font-extrabold uppercase tracking-[0.28em] text-oro">
+              <p className="text-[12px] font-extrabold uppercase tracking-[0.16em] text-oro">
                 Banner del evento (tiempos muertos)
               </p>
               <p className="mt-1 text-[12px] text-tenue">
@@ -315,7 +318,7 @@ export default function ConfiguracionVivo() {
           )}
         </div>
         <div className="mt-5 rounded-[18px] border border-oro bg-realce p-4">
-          <p className="text-[11px] font-extrabold uppercase tracking-[0.14em] text-oro">
+          <p className="text-[12px] font-extrabold uppercase tracking-[0.14em] text-oro">
             Cuando la previsualización esté lista, mandala al aire
           </p>
           {motivoNoEnviar && (
@@ -361,7 +364,7 @@ export default function ConfiguracionVivo() {
             <span className="pill bg-fondo/80 border-suave text-tinta">
               {vivoVistaPrevia === "Banner" ? "VISTA PREVIA - BANNER" : "VISTA PREVIA - RESULTADOS"}
             </span>
-            <span className="text-[11px] font-bold text-tenue">Solo previsualización · no está al aire</span>
+            <span className="text-[12px] font-bold text-tenue">Solo previsualización · no está al aire</span>
           </div>
           {vivoVistaPrevia === "Banner" ? (
             <div className="min-h-[520px] overflow-hidden rounded-[24px] border border-[var(--line)] bg-fondo">
@@ -379,7 +382,7 @@ export default function ConfiguracionVivo() {
             </div>
           ) : muestraCategoria && !rankingCategoria.length ? (
             <div className="py-24 text-center">
-              <p className="text-oro font-body font-extrabold tracking-[0.28em] uppercase text-[11px]">
+              <p className="text-oro font-body font-extrabold tracking-[0.16em] uppercase text-[12px]">
                 {datosCategoria?.label || "Sin categoría"}
               </p>
               <h2 className="font-display text-[36px] mt-3 font-black tracking-tight">
@@ -391,7 +394,7 @@ export default function ConfiguracionVivo() {
             </div>
           ) : vivoModo === "Ganadores" || vivoQueMostrar === "Podio" ? (
             <div>
-              <p className="text-center text-oro font-body font-extrabold tracking-[0.28em] uppercase text-[11px]">
+              <p className="text-center text-oro font-body font-extrabold tracking-[0.16em] uppercase text-[12px]">
                 Podio · {datosCategoria?.label}
               </p>
               <h2 className="text-center font-display text-[44px] sm:text-[64px] mt-3 font-black tracking-tight">
@@ -409,7 +412,7 @@ export default function ConfiguracionVivo() {
                       {podio[1] ? podio[1].total.toFixed(2) + "%" : "—"}
                     </p>
                   )}
-                  <div className="bg-realce text-tinta-2 rounded-full mt-4 py-2.5 font-extrabold text-[11px] tracking-widest uppercase">
+                  <div className="bg-realce text-tinta-2 rounded-full mt-4 py-2.5 font-extrabold text-[12px] tracking-wider uppercase">
                     {podio[1]?.rank || 2}º Puesto
                   </div>
                 </div>
@@ -424,7 +427,7 @@ export default function ConfiguracionVivo() {
                       {podio[0] ? podio[0].total.toFixed(2) + "%" : "—"}
                     </p>
                   )}
-                  <div className="bg-hondo text-tinta rounded-full mt-4 py-3 font-extrabold text-[11px] tracking-widest uppercase">
+                  <div className="bg-hondo text-tinta rounded-full mt-4 py-3 font-extrabold text-[12px] tracking-wider uppercase">
                     {podio[0]?.rank || 1}º Puesto
                   </div>
                 </div>
@@ -439,7 +442,7 @@ export default function ConfiguracionVivo() {
                       {podio[2] ? podio[2].total.toFixed(2) + "%" : "—"}
                     </p>
                   )}
-                  <div className="bg-panel text-tinta-2 rounded-full mt-4 py-2.5 font-extrabold text-[11px] tracking-widest uppercase">
+                  <div className="bg-panel text-tinta-2 rounded-full mt-4 py-2.5 font-extrabold text-[12px] tracking-wider uppercase">
                     {podio[2]?.rank || 3}º Puesto
                   </div>
                 </div>
@@ -447,7 +450,7 @@ export default function ConfiguracionVivo() {
             </div>
           ) : vivoQueMostrar === "Ranking categoría" ? (
             <div className="w-full">
-              <p className="text-oro font-body font-extrabold tracking-[0.28em] uppercase text-[11px]">
+              <p className="text-oro font-body font-extrabold tracking-[0.16em] uppercase text-[12px]">
                 {datosCategoria?.label}
               </p>
               <h2 className="font-display text-[36px] font-black tracking-tight">Ranking</h2>
@@ -468,7 +471,7 @@ export default function ConfiguracionVivo() {
                     </span>
                     <div className="flex-1 min-w-0">
                       <p className="font-display font-bold truncate text-[15px]">{fila.routine.name}</p>
-                      <p className="text-[11px] text-tenue">
+                      <p className="text-[12px] text-tenue">
                         {fila.routine.academy}
                         {" · "}
                         {fila.routine.estilo}
@@ -484,7 +487,7 @@ export default function ConfiguracionVivo() {
           ) : vivoRutina ? (
             <div className="grid md:grid-cols-[minmax(0,1.35fr)_minmax(0,0.65fr)] gap-6 items-center">
               <div>
-                <p className="text-oro font-body font-extrabold tracking-[0.28em] uppercase text-[11px]">
+                <p className="text-oro font-body font-extrabold tracking-[0.16em] uppercase text-[12px]">
                   {vivoResultado?.complete ? "Resultado" : "Resultado provisional · no puede salir al aire"}
                 </p>
                 <h2 className="font-display text-[48px] sm:text-[72px] leading-[0.9] mt-3 font-black tracking-[-0.03em]">
@@ -501,7 +504,7 @@ export default function ConfiguracionVivo() {
                   <span className="chip bg-realce text-tinta-2 border-suave">{vivoRutina.modalidad}</span>
                 </div>
                 {vivoMostrar.position && (
-                  <p className="mt-7 inline-block rounded-full bg-realce text-tinta-2 px-5 py-2.5 font-extrabold text-[11px] tracking-[0.12em] uppercase border border-[var(--line)]">
+                  <p className="mt-7 inline-block rounded-full bg-realce text-tinta-2 px-5 py-2.5 font-extrabold text-[12px] tracking-[0.12em] uppercase border border-[var(--line)]">
                     {puestoDe(vivoRutina.id)
                       ? `Puesto ${puestoDe(vivoRutina.id)}º en su categoría · Previsualización`
                       : "Sin puesto oficial: faltan notas"}
@@ -511,7 +514,7 @@ export default function ConfiguracionVivo() {
               <div className="rounded-[28px] bg-panel text-tinta p-7 text-center shadow-[0_16px_48px_rgba(0,0,0,0.25)] border border-[var(--line)]">
                 {vivoMostrar.total && (
                   <>
-                    <p className="text-[10px] font-extrabold tracking-[0.28em] uppercase text-oro">
+                    <p className="text-[12px] font-extrabold tracking-[0.16em] uppercase text-oro">
                       Puntaje total
                     </p>
                     <p className="font-display gold-text text-[88px] leading-[0.85] mt-2 font-black tracking-[-0.04em]">
@@ -551,7 +554,7 @@ export default function ConfiguracionVivo() {
                   </div>
                 )}
                 {vivoMostrar.judges && (
-                  <p className="text-[11px] text-tenue mt-5 font-medium">
+                  <p className="text-[12px] text-tenue mt-5 font-medium">
                     {"Jueces: "}
                     {(vivoResultado?.scoredJudges || []).map((juez) => juez.name).join(" · ")}
                   </p>

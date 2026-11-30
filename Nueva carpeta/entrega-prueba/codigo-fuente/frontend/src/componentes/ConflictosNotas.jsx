@@ -64,7 +64,7 @@ export default function ConflictosNotas() {
               </p>
               <table className="mt-3 text-[13px] w-full max-w-[520px]">
                 <thead>
-                  <tr className="text-left text-[10px] uppercase tracking-[0.12em] text-tenue">
+                  <tr className="text-left text-[12px] uppercase tracking-[0.12em] text-tenue">
                     <th className="py-1">Criterio</th>
                     <th className="py-1">Mesa (vale ahora)</th>
                     <th className="py-1">Tablet</th>

@@ -73,7 +73,7 @@ export default function ProyeccionVivo() {
             </div>
           ) : muestraCategoria && !rankingCategoria.length ? (
             <div className="py-24 text-center">
-              <p className="text-oro font-body font-extrabold tracking-[0.28em] uppercase text-[11px]">
+              <p className="text-oro font-body font-extrabold tracking-[0.16em] uppercase text-[12px]">
                 {nombreCategoria}
               </p>
               <h2 className="font-display text-[44px] mt-3 font-black tracking-tight">
@@ -82,7 +82,7 @@ export default function ProyeccionVivo() {
             </div>
           ) : aireModo === "Ganadores" || aireQueMostrar === "Podio" ? (
             <div>
-              <p className="text-center text-oro font-body font-extrabold tracking-[0.28em] uppercase text-[11px]">
+              <p className="text-center text-oro font-body font-extrabold tracking-[0.16em] uppercase text-[12px]">
                 Podio · {nombreCategoria}
               </p>
               <h2 className="text-center font-display text-[52px] sm:text-[72px] mt-3 font-black tracking-tight">
@@ -100,7 +100,7 @@ export default function ProyeccionVivo() {
                       {podio[1] ? podio[1].total.toFixed(2) + "%" : "—"}
                     </p>
                   )}
-                  <div className="bg-realce text-tinta-2 rounded-full mt-4 py-2.5 font-extrabold text-[11px] tracking-widest uppercase">
+                  <div className="bg-realce text-tinta-2 rounded-full mt-4 py-2.5 font-extrabold text-[12px] tracking-wider uppercase">
                     {podio[1]?.rank || 2}º Puesto
                   </div>
                 </div>
@@ -115,7 +115,7 @@ export default function ProyeccionVivo() {
                       {podio[0] ? podio[0].total.toFixed(2) + "%" : "—"}
                     </p>
                   )}
-                  <div className="bg-hondo text-tinta rounded-full mt-4 py-3 font-extrabold text-[11px] tracking-widest uppercase">
+                  <div className="bg-hondo text-tinta rounded-full mt-4 py-3 font-extrabold text-[12px] tracking-wider uppercase">
                     {podio[0]?.rank || 1}º Puesto
                   </div>
                 </div>
@@ -130,7 +130,7 @@ export default function ProyeccionVivo() {
                       {podio[2] ? podio[2].total.toFixed(2) + "%" : "—"}
                     </p>
                   )}
-                  <div className="bg-panel text-tinta-2 rounded-full mt-4 py-2.5 font-extrabold text-[11px] tracking-widest uppercase">
+                  <div className="bg-panel text-tinta-2 rounded-full mt-4 py-2.5 font-extrabold text-[12px] tracking-wider uppercase">
                     {podio[2]?.rank || 3}º Puesto
                   </div>
                 </div>
@@ -138,7 +138,7 @@ export default function ProyeccionVivo() {
             </div>
           ) : aireQueMostrar === "Ranking categoría" ? (
             <div className="mx-auto w-full max-w-4xl">
-              <p className="text-oro font-body font-extrabold tracking-[0.28em] uppercase text-[11px]">
+              <p className="text-oro font-body font-extrabold tracking-[0.16em] uppercase text-[12px]">
                 {nombreCategoria}
               </p>
               <h2 className="font-display text-[44px] sm:text-[56px] font-black tracking-tight">Ranking</h2>
@@ -157,7 +157,7 @@ export default function ProyeccionVivo() {
                     </span>
                     <div className="flex-1 min-w-0">
                       <p className="font-display font-bold truncate text-[15px]">{fila.routine.name}</p>
-                      <p className="text-[11px] text-tenue">
+                      <p className="text-[12px] text-tenue">
                         {fila.routine.academy}
                         {" · "}
                         {fila.routine.estilo}
@@ -173,7 +173,7 @@ export default function ProyeccionVivo() {
           ) : aireRutina ? (
             <div className="grid md:grid-cols-[1.35fr_.65fr] gap-8 items-center">
               <div>
-                <p className="text-oro font-body font-extrabold tracking-[0.28em] uppercase text-[11px]">
+                <p className="text-oro font-body font-extrabold tracking-[0.16em] uppercase text-[12px]">
                   Resultado
                 </p>
                 <h2 className="font-display text-[56px] sm:text-[84px] leading-[0.9] mt-3 font-black tracking-[-0.03em]">
@@ -190,7 +190,7 @@ export default function ProyeccionVivo() {
                   <span className="chip bg-realce text-tinta-2 border-suave">{aireRutina.modalidad}</span>
                 </div>
                 {aireMostrar.position && puestoDe(aireRutina.id) && (
-                  <p className="mt-7 inline-block rounded-full bg-realce text-tinta-2 px-5 py-2.5 font-extrabold text-[11px] tracking-[0.12em] uppercase border border-[var(--line)]">
+                  <p className="mt-7 inline-block rounded-full bg-realce text-tinta-2 px-5 py-2.5 font-extrabold text-[12px] tracking-[0.12em] uppercase border border-[var(--line)]">
                     {"Puesto "}
                     {puestoDe(aireRutina.id)}º
                   </p>
@@ -199,7 +199,7 @@ export default function ProyeccionVivo() {
               <div className="rounded-[28px] bg-panel text-tinta p-7 text-center shadow-[0_16px_48px_rgba(0,0,0,0.25)] border border-[var(--line)]">
                 {aireMostrar.total && (
                   <>
-                    <p className="text-[10px] font-extrabold tracking-[0.28em] uppercase text-oro">
+                    <p className="text-[12px] font-extrabold tracking-[0.16em] uppercase text-oro">
                       Puntaje total
                     </p>
                     <p className="font-display gold-text text-[88px] leading-[0.85] mt-2 font-black tracking-[-0.04em]">
@@ -237,7 +237,7 @@ export default function ProyeccionVivo() {
                   </div>
                 )}
                 {aireMostrar.judges && (
-                  <p className="text-[11px] text-tenue mt-5 font-medium">
+                  <p className="text-[12px] text-tenue mt-5 font-medium">
                     {"Jueces: "}
                     {(aireResultado?.scoredJudges || []).map((juez) => juez.name).join(" · ")}
                   </p>

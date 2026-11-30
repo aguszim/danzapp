@@ -275,7 +275,7 @@ export default function PlanillaJuez() {
   return (
     <div className="w-full">
       <div className="w-full flex flex-wrap items-center justify-between gap-3">
-        <span className="text-[11px] font-extrabold tracking-[0.14em] uppercase text-oro">
+        <span className="text-[12px] font-extrabold tracking-[0.14em] uppercase text-oro">
           Planilla del juez
         </span>
       </div>
@@ -283,7 +283,7 @@ export default function PlanillaJuez() {
         <div className="w-full">
           <label
             htmlFor="planilla-soy-el-juez"
-            className="text-[11px] font-extrabold uppercase tracking-[0.14em] text-[var(--muted)]"
+            className="text-[12px] font-extrabold uppercase tracking-[0.14em] text-[var(--muted)]"
           >
             Soy el Juez:
           </label>
@@ -369,7 +369,7 @@ export default function PlanillaJuez() {
                             .join(" · ")}
                         </span>
                       </span>
-                      <span className="text-[11px] font-extrabold shrink-0 text-oro">
+                      <span className="text-[12px] font-extrabold shrink-0 text-oro">
                         {rutina.closed
                           ? "Cerrada"
                           : juezActual && puntajes[juezActual.id]?.[rutina.id]
@@ -413,7 +413,7 @@ export default function PlanillaJuez() {
             rutinaActual && (
               <>
                 <div className="mt-5 rounded-[22px] bg-panel text-tinta p-5 border border-[var(--line)]">
-                  <div className="flex justify-between text-[10px] font-extrabold tracking-[0.12em] uppercase">
+                  <div className="flex justify-between text-[12px] font-extrabold tracking-[0.12em] uppercase">
                     <span className="text-oro">
                       {"Rutina "}
                       {indiceRutina + 1}
@@ -427,7 +427,7 @@ export default function PlanillaJuez() {
                       {puntajeGuardado ? "✓ Ya calificada" : "● Por calificar"}
                     </span>
                   </div>
-                  <p className="mt-3 text-[11px] font-extrabold uppercase tracking-[0.14em] text-tenue">
+                  <p className="mt-3 text-[12px] font-extrabold uppercase tracking-[0.14em] text-tenue">
                     {"N.º "}
                     {rutinaActual.order}
                   </p>
@@ -525,13 +525,13 @@ export default function PlanillaJuez() {
                         <div key={criterio.id}>
                           <div className="flex justify-between items-baseline">
                             <span className="font-display font-bold text-[16px]">{criterio.name}</span>
-                            <span className="text-[10px] font-extrabold uppercase tracking-widest text-[var(--muted)]">
+                            <span className="text-[12px] font-extrabold uppercase tracking-wider text-[var(--muted)]">
                               Peso {Math.round(pesoPorcentual(criterio, criterios))} %{" · "}
                               {criterio.min}–{criterio.max}
                             </span>
                           </div>
                           {sinNota && (
-                            <p className="mt-1 text-[11px] font-bold text-oro">
+                            <p className="mt-1 text-[12px] font-bold text-oro">
                               Sin nota: tocá o deslizá la barra
                             </p>
                           )}
@@ -585,7 +585,7 @@ export default function PlanillaJuez() {
                         </h3>
                         <span
                           aria-live="polite"
-                          className={`rounded-full px-3 py-1 text-[11px] font-extrabold ${estadoGrabacion === "recording" ? "bg-oro text-sobre-oro" : estadoGrabacion === "ready" ? "bg-exito-fondo text-exito" : "bg-realce text-oro"}`}
+                          className={`rounded-full px-3 py-1 text-[12px] font-extrabold ${estadoGrabacion === "recording" ? "bg-oro text-sobre-oro" : estadoGrabacion === "ready" ? "bg-exito-fondo text-exito" : "bg-realce text-oro"}`}
                         >
                           {textoEstadoGrabacion}
                         </span>
@@ -690,7 +690,7 @@ export default function PlanillaJuez() {
                           </div>
                         </div>
                       )}
-                      <p className="mt-3 text-[11px] text-[var(--muted)]">
+                      <p className="mt-3 text-[12px] text-[var(--muted)]">
                         {`La grabación se envía a la mesa mientras grabás, en partes de 5 segundos; si se corta el Wi-Fi, se reenvía sola. Máximo ${duracionMaxima}.`}
                       </p>
                       {partesPendientes > 0 && (
@@ -742,7 +742,7 @@ export default function PlanillaJuez() {
                     className="fixed inset-0 z-[70] flex items-center justify-center bg-black/70 p-4 backdrop-blur-sm"
                   >
                     <div className="w-full max-w-md max-h-[92vh] overflow-y-auto rounded-[24px] bg-tarjeta p-6 sm:p-7 shadow-2xl border border-oro">
-                      <p className="text-[11px] font-extrabold uppercase tracking-[0.2em] text-oro">
+                      <p className="text-[12px] font-extrabold uppercase tracking-[0.2em] text-oro">
                         Confirmá tus notas
                       </p>
                       <h2 className="font-display text-[26px] font-black leading-tight mt-2 text-tinta">
@@ -824,7 +824,7 @@ export default function PlanillaJuez() {
                     {errorEnvio}
                   </p>
                 )}
-                <p className="mt-3 flex gap-2 text-[11px] text-[var(--muted)] items-center">
+                <p className="mt-3 flex gap-2 text-[12px] text-[var(--muted)] items-center">
                   <Lock size={12} />
                   {" Puntuación ciega: no ves puntajes de otros jueces. Solo tu planilla."}
                 </p>

@@ -221,7 +221,7 @@ export default function AdminCriteriosYJueces() {
               {juecesActivos.length}/{MAX_JUECES}
             </span>
           </h2>
-          <p className="mt-2 text-[11px] leading-snug text-tenue">
+          <p className="mt-2 text-[12px] leading-snug text-tenue">
             {hostLan
               ? "Conectá la tablet a la misma red y abrí el enlace del juez."
               : "No se detectó una dirección de red. Conectá la computadora a la red local."}
@@ -252,7 +252,7 @@ export default function AdminCriteriosYJueces() {
                 </span>
                 <button
                   onClick={() => setQrAsistente(true)}
-                  className="rounded-full btn-secondary px-3 py-1.5 text-[11px] font-bold flex items-center gap-1"
+                  className="rounded-full btn-secondary px-3 py-1.5 text-[12px] font-bold flex items-center gap-1"
                 >
                   <QrCode size={12} />
                   {" QR del asistente"}
@@ -318,7 +318,7 @@ export default function AdminCriteriosYJueces() {
                   <span
                     role="status"
                     title={estadoConexion(juez).texto}
-                    className="flex items-center gap-1.5 text-[11px] font-bold shrink-0"
+                    className="flex items-center gap-1.5 text-[12px] font-bold shrink-0"
                     style={{
                       color: estadoConexion(juez).conectada ? "rgb(var(--fg-exito))" : "rgb(var(--fg-tenue))",
                     }}
@@ -339,16 +339,16 @@ export default function AdminCriteriosYJueces() {
                     title={notasDeJuez(juez) ? "Retirar (conserva sus notas)" : "Eliminar"}
                     disabled={juecesActivos.length <= 1}
                     onClick={() => quitarJuez(juez)}
-                    className="text-oro disabled:opacity-30 p-1 hover:bg-realce rounded-full shrink-0"
+                    className="inline-flex items-center justify-center min-h-8 min-w-8 max-[1024px]:min-w-11 text-oro disabled:opacity-30 hover:bg-realce rounded-full shrink-0"
                   >
                     <Trash2 size={16} />
                   </button>
                 </div>
-                <p className="text-[10px] font-extrabold uppercase tracking-widest text-[var(--muted)] mt-2">
+                <p className="text-[12px] font-extrabold uppercase tracking-wider text-[var(--muted)] mt-2">
                   Link local
                 </p>
                 <div className="flex flex-col gap-2 mt-1.5">
-                  <code className="w-full min-w-0 break-all bg-campo text-tinta-2 border border-[var(--line)] rounded-[14px] px-3 py-2 text-[11px]">
+                  <code className="w-full min-w-0 break-all bg-campo text-tinta-2 border border-[var(--line)] rounded-[14px] px-3 py-2 text-[12px]">
                     {enlaceJuez(juez.code) || "Conectá la computadora a la red local"}
                   </code>
                   <div className="flex gap-2">
@@ -360,7 +360,7 @@ export default function AdminCriteriosYJueces() {
                           "Link copiado. Pegalo en la tablet del juez",
                         )
                       }
-                      className="flex-1 justify-center rounded-full bg-realce text-tinta-2 px-3 py-2 text-[11px] font-bold flex items-center gap-1 border border-[var(--line)] disabled:opacity-30"
+                      className="flex-1 justify-center rounded-full bg-realce text-tinta-2 px-3 py-2 text-[12px] font-bold flex items-center gap-1 border border-[var(--line)] disabled:opacity-30"
                     >
                       <Copy size={12} />
                       {" Copiar link"}
@@ -369,7 +369,7 @@ export default function AdminCriteriosYJueces() {
                       disabled={!hostLan}
                       aria-label={`Mostrar QR de ${juez.name}`}
                       onClick={() => setIdJuezQr(juez.id)}
-                      className="flex-1 justify-center rounded-full bg-realce text-tinta-2 px-3 py-2 text-[11px] font-bold flex items-center gap-1 border border-[var(--line)] disabled:opacity-30"
+                      className="flex-1 justify-center rounded-full bg-realce text-tinta-2 px-3 py-2 text-[12px] font-bold flex items-center gap-1 border border-[var(--line)] disabled:opacity-30"
                     >
                       <QrCode size={12} />
                       {" Mostrar QR"}
@@ -379,10 +379,10 @@ export default function AdminCriteriosYJueces() {
                     <DialogoQrJuez nombre={juez.name} enlace={enlaceJuez(juez.code)} onCerrar={cerrarQr} />
                   )}
                 </div>
-                <p className="mt-2 text-[11px] leading-snug text-tenue">
+                <p className="mt-2 text-[12px] leading-snug text-tenue">
                   El enlace es personal. La tablet y esta computadora deben estar en la misma red.
                 </p>
-                <p className="text-[11px] mt-2 font-bold text-oro">
+                <p className="text-[12px] mt-2 font-bold text-oro">
                   {Object.keys(puntajes[juez.id] || {}).length}
                   {" rutinas calificadas"}
                 </p>
@@ -391,7 +391,7 @@ export default function AdminCriteriosYJueces() {
           </div>
           {juecesRetirados.length > 0 && (
             <div className="mt-5">
-              <p className="text-[10px] font-extrabold uppercase tracking-widest text-[var(--muted)]">
+              <p className="text-[12px] font-extrabold uppercase tracking-wider text-[var(--muted)]">
                 Jueces retirados
               </p>
               <div className="space-y-2 mt-2">
@@ -402,13 +402,13 @@ export default function AdminCriteriosYJueces() {
                   >
                     <div className="min-w-0">
                       <p className="font-bold text-[13px] truncate">{juez.name}</p>
-                      <p className="text-[11px] text-tenue">
+                      <p className="text-[12px] text-tenue">
                         {`Sus ${notasDeJuez(juez)} notas se conservan · enlace desactivado`}
                       </p>
                     </div>
                     <button
                       onClick={() => reincorporarJuez(juez)}
-                      className="rounded-full btn-secondary px-3 py-1.5 text-[11px] font-bold flex items-center gap-1 shrink-0"
+                      className="rounded-full btn-secondary px-3 py-1.5 text-[12px] font-bold flex items-center gap-1 shrink-0"
                     >
                       <RotateCcw size={12} />
                       {" Reincorporar"}
@@ -441,7 +441,7 @@ export default function AdminCriteriosYJueces() {
                 Los pesos son porcentajes y suman 100: el total queda sobre 100 puntos.
               </p>
             </div>
-            <div className="flex flex-col gap-2 items-stretch">
+            <div className="flex min-w-0 max-w-full flex-col gap-2 items-stretch">
               <label className="flex items-center gap-2 bg-realce border border-suave text-oro rounded-full px-4 py-2.5 text-[12px] font-bold cursor-pointer">
                 <input
                   type="checkbox"
@@ -451,12 +451,12 @@ export default function AdminCriteriosYJueces() {
                 />
                 {" Descartar mayor y menor (con 4 notas o más)"}
               </label>
-              <label className="flex items-center gap-2 text-[12px] font-bold text-tenue">
+              <label className="flex min-w-0 flex-wrap items-center gap-2 text-[12px] font-bold text-tenue">
                 {"Empates: "}
                 <select
                   value={evento.tiebreak || "compartido"}
                   onChange={(e) => setEvento({ ...evento, tiebreak: e.target.value })}
-                  className="input-warm px-2 py-1.5 text-[12px] font-bold"
+                  className="input-warm min-w-0 max-w-full px-2 py-1.5 text-[12px] font-bold"
                 >
                   <option value="compartido">Comparten el puesto</option>
                   <option value="tecnico">Desempate por criterio (de mayor a menor peso)</option>
@@ -499,23 +499,23 @@ export default function AdminCriteriosYJueces() {
                 <col className="w-[13%]" />
                 <col className="w-[13%]" />
                 <col className="w-[14%]" />
-                <col className="w-[40px]" />
+                <col className="w-[40px] max-[1024px]:w-[44px]" />
               </colgroup>
               <thead>
                 <tr className="text-left border-b border-[var(--line)]">
-                  <th className="py-3 text-[10px] font-extrabold uppercase tracking-[0.14em] text-[var(--muted)]">
+                  <th className="py-3 text-[12px] font-extrabold uppercase tracking-[0.14em] text-[var(--muted)]">
                     Criterio
                   </th>
-                  <th className="py-3 text-[10px] font-extrabold uppercase tracking-[0.14em] text-[var(--muted)]">
+                  <th className="py-3 text-[12px] font-extrabold uppercase tracking-[0.14em] text-[var(--muted)]">
                     Mín
                   </th>
-                  <th className="py-3 text-[10px] font-extrabold uppercase tracking-[0.14em] text-[var(--muted)]">
+                  <th className="py-3 text-[12px] font-extrabold uppercase tracking-[0.14em] text-[var(--muted)]">
                     Máx
                   </th>
-                  <th className="py-3 text-[10px] font-extrabold uppercase tracking-[0.14em] text-[var(--muted)]">
+                  <th className="py-3 text-[12px] font-extrabold uppercase tracking-[0.14em] text-[var(--muted)]">
                     Peso %
                   </th>
-                  <th className="py-3 text-[10px] font-extrabold uppercase tracking-[0.14em] text-[var(--muted)]">
+                  <th className="py-3 text-[12px] font-extrabold uppercase tracking-[0.14em] text-[var(--muted)]">
                     Decimales
                   </th>
                   <th />
@@ -613,7 +613,7 @@ export default function AdminCriteriosYJueces() {
                               ),
                           })
                         }
-                        className="p-2 text-oro hover:bg-realce rounded-full"
+                        className="inline-flex items-center justify-center min-h-8 min-w-8 max-[1024px]:min-w-11 text-oro hover:bg-realce rounded-full"
                       >
                         <Trash2 size={16} />
                       </button>
@@ -672,7 +672,7 @@ export default function AdminCriteriosYJueces() {
       <div className="flex justify-end pt-1">
         <button
           onClick={() => setMenuDevAbierto(true)}
-          className="text-[11px] leading-none text-apagado hover:text-tenue bg-transparent border-0 p-2 min-h-0"
+          className="text-[12px] leading-none text-apagado hover:text-tenue bg-transparent border-0 p-2 min-h-0"
           style={{
             minHeight: "auto",
           }}
@@ -706,7 +706,7 @@ export default function AdminCriteriosYJueces() {
               <div className="mt-6">
                 <label
                   htmlFor="dev-usuario"
-                  className="text-[10px] font-extrabold uppercase tracking-[0.28em] block text-oro"
+                  className="text-[12px] font-extrabold uppercase tracking-[0.16em] block text-oro"
                 >
                   Usuario
                 </label>
@@ -720,7 +720,7 @@ export default function AdminCriteriosYJueces() {
                 />
                 <label
                   htmlFor="dev-contrasena"
-                  className="text-[10px] font-extrabold uppercase tracking-[0.28em] block text-oro mt-4"
+                  className="text-[12px] font-extrabold uppercase tracking-[0.16em] block text-oro mt-4"
                 >
                   Contraseña
                 </label>
@@ -769,7 +769,7 @@ export default function AdminCriteriosYJueces() {
                       Subir imagen
                     </button>
                   </div>
-                  <p className="text-[11px] text-[var(--muted)] mt-2">
+                  <p className="text-[12px] text-[var(--muted)] mt-2">
                     La vista previa se aplica al logo del encabezado.
                   </p>
                 </section>
@@ -777,7 +777,7 @@ export default function AdminCriteriosYJueces() {
                   <h3 className="font-display text-[17px] font-bold">b) Editar título de la competencia</h3>
                   <label
                     htmlFor="dev-primera-palabra"
-                    className="text-[10px] font-extrabold uppercase tracking-[0.28em] block text-oro mt-3"
+                    className="text-[12px] font-extrabold uppercase tracking-[0.16em] block text-oro mt-3"
                   >
                     Primera palabra
                   </label>
@@ -794,7 +794,7 @@ export default function AdminCriteriosYJueces() {
                   />
                   <label
                     htmlFor="dev-segunda-palabra-frase"
-                    className="text-[10px] font-extrabold uppercase tracking-[0.28em] block text-oro mt-3"
+                    className="text-[12px] font-extrabold uppercase tracking-[0.16em] block text-oro mt-3"
                   >
                     Segunda palabra / frase
                   </label>
@@ -814,7 +814,7 @@ export default function AdminCriteriosYJueces() {
                   <h3 className="font-display text-[17px] font-bold">c) Editar subtítulo superior</h3>
                   <label
                     htmlFor="dev-subtitulo-superior"
-                    className="text-[10px] font-extrabold uppercase tracking-[0.28em] block text-oro mt-3"
+                    className="text-[12px] font-extrabold uppercase tracking-[0.16em] block text-oro mt-3"
                   >
                     Subtítulo superior
                   </label>
@@ -830,7 +830,7 @@ export default function AdminCriteriosYJueces() {
                     className="input-warm w-full px-4 py-3 mt-1.5 text-[14px]"
                     placeholder="Ej: MENDOZA • ARGENTINA • 2026"
                   />
-                  <p className="text-[11px] text-[var(--muted)] mt-2">
+                  <p className="text-[12px] text-[var(--muted)] mt-2">
                     Si queda vacío, el título sube y no deja hueco.
                   </p>
                 </section>
@@ -840,7 +840,7 @@ export default function AdminCriteriosYJueces() {
                     <div>
                       <label
                         htmlFor="dev-fuente-primera-palabra"
-                        className="text-[10px] font-extrabold uppercase tracking-[0.28em] block text-oro"
+                        className="text-[12px] font-extrabold uppercase tracking-[0.16em] block text-oro"
                       >
                         Fuente primera palabra
                       </label>
@@ -865,7 +865,7 @@ export default function AdminCriteriosYJueces() {
                     <div>
                       <label
                         htmlFor="dev-fuente-segunda-palabra"
-                        className="text-[10px] font-extrabold uppercase tracking-[0.28em] block text-oro"
+                        className="text-[12px] font-extrabold uppercase tracking-[0.16em] block text-oro"
                       >
                         Fuente segunda palabra
                       </label>
@@ -888,7 +888,7 @@ export default function AdminCriteriosYJueces() {
                       </select>
                     </div>
                   </div>
-                  <p className="text-[11px] text-[var(--muted)] mt-2">
+                  <p className="text-[12px] text-[var(--muted)] mt-2">
                     La segunda palabra siempre usa el degradado dorado.
                   </p>
                 </section>

@@ -232,6 +232,22 @@ func handler(s *Store) http.Handler {
 		judgePath := strings.HasPrefix(r.URL.Path, "/juez/") || strings.HasPrefix(r.URL.Path, "/api/judge/") ||
 			strings.HasPrefix(r.URL.Path, "/api/judge-audio/") || strings.HasPrefix(r.URL.Path, "/api/judge-diag/") || r.URL.Path == "/sw.js" || strings.HasPrefix(r.URL.Path, "/assets/") ||
 			esRutaPublica(r.URL.Path)
+		// Desde otro dispositivo, la mesa y el ingreso con PIN van solo por HTTPS (el PIN y la cookie
+		// de sesión no viajan sin cifrar por el Wi-Fi). Las planillas de los jueces siguen por HTTP.
+		mesaRemota := !isLocal(r) && (!judgePath || r.URL.Path == "/acceso" || r.URL.Path == "/api/admin-login")
+		if mesaRemota && r.TLS == nil && ca != nil && hostIPPrivada(r.Host) {
+			host, _, err := net.SplitHostPort(r.Host)
+			if err != nil {
+				host = r.Host
+			}
+			if r.Method == http.MethodGet || r.Method == http.MethodHead {
+				destino := "https://" + net.JoinHostPort(host, puertoHTTPS) + r.URL.RequestURI()
+				http.Redirect(w, r, destino, http.StatusTemporaryRedirect)
+				return
+			}
+			http.Error(w, "por seguridad, la mesa desde otro dispositivo se usa por HTTPS", 403)
+			return
+		}
 		// La mesa: libre en esta computadora; desde otro dispositivo, con PIN (ver acceso.go).
 		if !judgePath && !s.accesoMesa(r) {
 			if !isLocal(r) && hostIPPrivada(r.Host) && r.Method == http.MethodGet && !strings.HasPrefix(r.URL.Path, "/api/") {

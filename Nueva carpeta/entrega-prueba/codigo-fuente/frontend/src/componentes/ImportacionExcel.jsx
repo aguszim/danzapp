@@ -207,7 +207,7 @@ export default function ImportacionExcel() {
             <div className="overflow-auto p-3 sm:p-5">
               <table className="w-full text-[12px]">
                 <thead>
-                  <tr className="text-left text-[10px] uppercase tracking-[0.12em] text-tenue">
+                  <tr className="text-left text-[12px] uppercase tracking-[0.12em] text-tenue">
                     <th className="p-2">Agregar</th>
                     <th className="p-2">Fila</th>
                     <th className="p-2">Competidor</th>

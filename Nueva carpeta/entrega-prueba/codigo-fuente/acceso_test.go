@@ -96,3 +96,36 @@ func TestPINBruteForceIsSlowedDown(t *testing.T) {
 		t.Fatal("no frenó los intentos", ultimo)
 	}
 }
+
+func TestRemoteDeskIsRedirectedToHTTPS(t *testing.T) {
+	autoridadLocal, err := cargarOCrearCA(t.TempDir())
+	if err != nil {
+		t.Fatal(err)
+	}
+	anterior, puertoAnterior := ca, puertoHTTPS
+	ca, puertoHTTPS = autoridadLocal, "3443"
+	defer func() { ca, puertoHTTPS = anterior, puertoAnterior }()
+	s, err := openStore(filepath.Join(t.TempDir(), "event.db"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer s.Close()
+	s.guardarPIN("4321")
+	h := handler(s)
+	pedir := func(metodo, ruta, cuerpo string) *httptest.ResponseRecorder {
+		r := httptest.NewRequest(metodo, ruta, bytes.NewBufferString(cuerpo))
+		r.RemoteAddr, r.Host = "192.168.1.30:5000", "192.168.1.10:3000"
+		w := httptest.NewRecorder()
+		h.ServeHTTP(w, r)
+		return w
+	}
+	if w := pedir("GET", "/acceso", ""); w.Code != http.StatusTemporaryRedirect || w.Header().Get("Location") != "https://192.168.1.10:3443/acceso" {
+		t.Fatal("la página del PIN no pasó a HTTPS", w.Code, w.Header().Get("Location"))
+	}
+	if w := pedir("POST", "/api/admin-login", `{"pin":"4321"}`); w.Code != 403 {
+		t.Fatal("aceptó el PIN por HTTP", w.Code)
+	}
+	if w := pedir("GET", "/juez/abc", ""); w.Code == http.StatusTemporaryRedirect {
+		t.Fatal("la planilla del juez no debería redirigir")
+	}
+}

@@ -151,6 +151,7 @@ export default function App() {
   const [aireEnviado, setAireEnviado] = useState(() => recordado("aireEnviado", false));
   const [aireCategoria, setAireCategoria] = useState(() => recordado("aireCategoria", ""));
   const ventanaProyeccionRef = useRef(null);
+  const contenidoAireRef = useRef("");
 
   // --- Organizador ---
   const [rutinaDetalleId, setRutinaDetalleId] = useState(null);
@@ -507,11 +508,15 @@ export default function App() {
     try {
       if (soloRefrescar && ventana.document.body) {
         ventana.document.title = `Proyección en vivo — ${evento.name}`;
-        ventana.document.body.innerHTML = `<div class="wrap">${contenido}</div>`;
+        // Sin cambios no se redibuja: un ranking con varias páginas volvería siempre a la primera.
+        if (contenidoAireRef.current !== contenido)
+          ventana.document.body.innerHTML = `<div class="wrap">${contenido}</div>`;
+        contenidoAireRef.current = contenido;
       } else {
         ventana.document.open();
         ventana.document.write(documentoProyeccion(evento.name, contenido, reglasDeFuentes()));
         ventana.document.close();
+        contenidoAireRef.current = contenido;
         ventana.focus();
         mostrarAviso("Proyección abierta en pestaña nueva");
       }

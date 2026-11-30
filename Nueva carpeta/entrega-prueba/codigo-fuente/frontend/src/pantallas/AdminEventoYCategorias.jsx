@@ -114,7 +114,7 @@ export default function AdminEventoYCategorias() {
           <p className="font-display text-[18px] font-bold tracking-tight">Datos generales</p>
           <label
             htmlFor="evento-titulo-1"
-            className="text-[10px] font-extrabold uppercase tracking-[0.28em] mt-4 block text-oro"
+            className="text-[12px] font-extrabold uppercase tracking-[0.16em] mt-4 block text-oro"
           >
             Nombre del evento
           </label>
@@ -135,7 +135,7 @@ export default function AdminEventoYCategorias() {
           </div>
           <label
             htmlFor="evento-subtitulo"
-            className="text-[10px] font-extrabold uppercase tracking-[0.28em] mt-3 block text-oro"
+            className="text-[12px] font-extrabold uppercase tracking-[0.16em] mt-3 block text-oro"
           >
             Texto sobre el nombre
           </label>
@@ -148,7 +148,7 @@ export default function AdminEventoYCategorias() {
           />
           <label
             htmlFor="evento-sede"
-            className="text-[10px] font-extrabold uppercase tracking-[0.28em] mt-3 block text-oro"
+            className="text-[12px] font-extrabold uppercase tracking-[0.16em] mt-3 block text-oro"
           >
             Sede
           </label>
@@ -165,7 +165,7 @@ export default function AdminEventoYCategorias() {
           />
           <label
             htmlFor="evento-fecha"
-            className="text-[10px] font-extrabold uppercase tracking-[0.28em] mt-3 block text-oro"
+            className="text-[12px] font-extrabold uppercase tracking-[0.16em] mt-3 block text-oro"
           >
             Fecha
           </label>
@@ -204,7 +204,7 @@ export default function AdminEventoYCategorias() {
             <div className="rounded-[20px] border border-[var(--line)] p-6 bg-panel min-w-0" key={grupo.id}>
               <div className="flex justify-between items-center">
                 <h3 className="font-display text-[18px] font-bold">{grupo.label}</h3>
-                <label className="flex items-center gap-2 text-[11px] font-extrabold uppercase tracking-widest">
+                <label className="flex items-center gap-2 max-[1024px]:min-h-11 text-[12px] font-extrabold uppercase tracking-wider">
                   <span className="text-[var(--muted)]">{grupo.enabled ? "Activo" : "Inactivo"}</span>
                   <input
                     type="checkbox"
@@ -231,7 +231,7 @@ export default function AdminEventoYCategorias() {
                       type="button"
                       aria-label={`Eliminar ${item.name}`}
                       onClick={() => eliminarItem(grupo, item)}
-                      className="p-2 text-oro hover:bg-realce rounded-full"
+                      className="inline-flex shrink-0 items-center justify-center min-h-8 min-w-8 max-[1024px]:min-w-11 text-oro hover:bg-realce rounded-full"
                     >
                       <Trash2 size={16} className="pointer-events-none" />
                     </button>

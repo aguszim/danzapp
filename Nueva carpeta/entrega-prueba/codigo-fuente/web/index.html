@@ -1,0 +1,19 @@
+<!DOCTYPE html>
+<html lang="es">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>DanzApp</title>
+    <!-- Aplica el modo día antes de dibujar, para que no parpadee en oscuro. -->
+    <script>
+      try {
+        if (localStorage.getItem("danzapp_tema") === "dia") document.documentElement.classList.add("dia");
+      } catch (e) {}
+    </script>
+    <script type="module" crossorigin src="/assets/index-CahtKa6Y.js"></script>
+    <link rel="stylesheet" crossorigin href="/assets/index-D64n2asc.css">
+  </head>
+  <body>
+    <div id="root"></div>
+  </body>
+</html>

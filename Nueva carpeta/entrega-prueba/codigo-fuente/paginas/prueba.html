@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>DanzApp · Prueba de micrófono</title>
+<style>
+  *{box-sizing:border-box}
+  body{margin:0;background:#080705;color:#ddd2b8;font:16px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+  main{max-width:620px;margin:0 auto;padding:28px 20px 60px}
+  h1{font:900 30px/1.1 Georgia,serif;margin:6px 0 16px;color:#fff}
+  .fila{display:flex;justify-content:space-between;gap:12px;background:#12100c;border:1px solid #2b2519;border-radius:16px;padding:14px 16px;margin-top:10px;font-weight:700}
+  .ok{color:#7ed491}.mal{color:#e07a5f}.espera{color:#a99c7e}
+  button{border:0;border-radius:999px;padding:14px 22px;font-weight:800;font-size:15px;cursor:pointer;margin-top:18px;background:linear-gradient(90deg,#a87b23,#f7d67f);color:#12100c}
+  audio{width:100%;margin-top:14px}
+  .muted{color:#a99c7e;font-size:14px}
+</style>
+</head>
+<body>
+<main>
+  <h1>DanzApp: conexión segura y micrófono</h1>
+  <div class="fila"><span>Conexión segura (HTTPS)</span><span id="segura" class="espera">…</span></div>
+  <div class="fila"><span>Micrófono</span><span id="mic" class="espera">sin probar</span></div>
+  <div class="fila"><span>Formato de grabación</span><span id="formato" class="espera">…</span></div>
+  <button id="grabar">Grabar 3 segundos y escuchar</button>
+  <audio id="audio" controls hidden></audio>
+  <p class="muted" id="ayuda"></p>
+</main>
+<script>
+  const $ = (id) => document.getElementById(id);
+  const marcar = (id, ok, texto) => { $(id).textContent = texto; $(id).className = ok ? "ok" : "mal"; };
+  marcar("segura", window.isSecureContext, window.isSecureContext ? "✓ lista" : "✗ no");
+  const tipos = ["audio/webm;codecs=opus", "audio/webm", "audio/mp4", "audio/ogg;codecs=opus"];
+  const tipo = window.MediaRecorder ? tipos.find((t) => MediaRecorder.isTypeSupported(t)) : null;
+  marcar("formato", Boolean(tipo), tipo || "✗ este navegador no graba audio");
+  if (!window.isSecureContext) $("ayuda").textContent = "El certificado no está instalado o abriste la página con http://. Volvé al asistente.";
+  $("grabar").onclick = async () => {
+    try {
+      const flujo = await navigator.mediaDevices.getUserMedia({ audio: true });
+      const grabador = new MediaRecorder(flujo, tipo ? { mimeType: tipo } : undefined);
+      const partes = [];
+      grabador.ondataavailable = (e) => e.data.size && partes.push(e.data);
+      grabador.onstop = () => {
+        flujo.getTracks().forEach((t) => t.stop());
+        $("audio").src = URL.createObjectURL(new Blob(partes, { type: grabador.mimeType }));
+        $("audio").hidden = false;
+        marcar("mic", true, "✓ grabó: escuchá abajo");
+        $("ayuda").textContent = "Si se escucha bien, el dispositivo está listo. Abrí tu planilla con el enlace HTTPS de la mesa.";
+      };
+      marcar("mic", true, "grabando…");
+      grabador.start();
+      setTimeout(() => grabador.stop(), 3000);
+    } catch (e) {
+      marcar("mic", false, "✗ " + (e.name === "NotAllowedError" ? "permiso denegado" : e.message || "no disponible"));
+      $("ayuda").textContent = "Permití el micrófono para esta página en los ajustes del navegador y volvé a probar.";
+    }
+  };
+</script>
+</body>
+</html>

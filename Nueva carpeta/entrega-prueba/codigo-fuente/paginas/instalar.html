@@ -1,0 +1,78 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>DanzApp · Preparar este dispositivo</title>
+<style>
+  *{box-sizing:border-box}
+  body{margin:0;background:#080705;color:#ddd2b8;font:16px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+  main{max-width:720px;margin:0 auto;padding:28px 20px 60px}
+  h1{font:900 30px/1.1 Georgia,serif;margin:6px 0 8px;color:#fff}
+  h2{font:800 19px/1.2 Georgia,serif;margin:0 0 6px;color:#fff}
+  .paso{background:#12100c;border:1px solid #2b2519;border-radius:20px;padding:20px;margin-top:16px}
+  .num{display:inline-flex;width:28px;height:28px;border-radius:50%;background:#e9b84f;color:#12100c;font-weight:900;align-items:center;justify-content:center;margin-right:8px}
+  a.boton,button{display:inline-block;border:0;border-radius:999px;padding:14px 22px;font-weight:800;font-size:15px;text-decoration:none;cursor:pointer;margin-top:10px}
+  .oro{background:linear-gradient(90deg,#a87b23,#f7d67f);color:#12100c}
+  .sec{background:#2a2315;color:#d8cdae}
+  details{border-top:1px solid #2b2519;padding:12px 0}
+  summary{font-weight:800;cursor:pointer;color:#fff}
+  ol{padding-left:22px;margin:8px 0}
+  li{margin:6px 0}
+  .muted{color:#a99c7e;font-size:14px}
+  code{background:#1a1711;border:1px solid #2b2519;border-radius:8px;padding:2px 6px;font-size:13px;word-break:break-all}
+</style>
+</head>
+<body>
+<main>
+  <h1>Preparar este dispositivo para grabar devoluciones en DanzApp</h1>
+  <p class="muted">Se hace una sola vez por dispositivo. Sirve para todos los eventos que usen esta misma computadora de la mesa.</p>
+
+  <section class="paso">
+    <h2><span class="num">1</span>Descargá el certificado de DanzApp</h2>
+    <p class="muted">Permite que el navegador confíe en la mesa y habilite el micrófono. Solo vale para direcciones de la red local: no da acceso a nada en Internet.</p>
+    <a class="boton oro" href="/certificado/danzapp-ca.crt" download="DanzApp-certificado.crt">Descargar certificado</a>
+    <p class="muted">Huella para verificar: <code>{{HUELLA}}</code></p>
+  </section>
+
+  <section class="paso">
+    <h2><span class="num">2</span>Instalalo según el dispositivo</h2>
+    <details open>
+      <summary>Tablet o celular Android</summary>
+      <ol>
+        <li>Abrí <b>Ajustes</b> y buscá «certificado» (en muchos equipos: Seguridad → Más ajustes de seguridad → Cifrado y credenciales).</li>
+        <li>Tocá <b>Instalar un certificado</b> → <b>Certificado de CA</b> → <b>Instalar de todos modos</b>.</li>
+        <li>Elegí el archivo <code>DanzApp-certificado.crt</code> de Descargas. Puede pedirte el PIN o patrón del equipo.</li>
+      </ol>
+    </details>
+    <details>
+      <summary>Computadora con Windows 7, 10 u 11 (Chrome o Edge)</summary>
+      <ol>
+        <li>Abrí el archivo descargado y tocá <b>Instalar certificado…</b></li>
+        <li>Elegí <b>Usuario actual</b> → <b>Colocar todos los certificados en el siguiente almacén</b> → <b>Examinar</b> → <b>Entidades de certificación raíz de confianza</b>.</li>
+        <li><b>Siguiente</b> → <b>Finalizar</b> → confirmá con <b>Sí</b>. Cerrá y volvé a abrir el navegador.</li>
+      </ol>
+      <p class="muted">Con Firefox: Ajustes → Privacidad y seguridad → Certificados → Ver certificados → Autoridades → Importar, y marcá «Confiar en esta CA para identificar sitios web».</p>
+    </details>
+    <details>
+      <summary>iPad o iPhone</summary>
+      <ol>
+        <li>Abrí esta página en <b>Safari</b> y descargá el certificado; aceptá «Permitir».</li>
+        <li>Ajustes → <b>Perfil descargado</b> → <b>Instalar</b>.</li>
+        <li>Ajustes → General → Información → <b>Ajustes de confianza de certificados</b> → activá «DanzApp CA local».</li>
+      </ol>
+    </details>
+  </section>
+
+  <section class="paso">
+    <h2><span class="num">3</span>Probá la conexión segura y el micrófono</h2>
+    <p class="muted">Si aparece una advertencia de seguridad, el certificado no quedó instalado: repetí el paso 2.</p>
+    <a class="boton oro" id="probar" href="#">Probar ahora</a>
+    <p class="muted">Después, abrí la planilla con el enlace o QR <b>HTTPS</b> que te da la mesa.</p>
+  </section>
+</main>
+<script>
+  document.getElementById("probar").href = "https://" + location.hostname + ":{{PUERTO_HTTPS}}/prueba";
+</script>
+</body>
+</html>

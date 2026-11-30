@@ -1,0 +1,29 @@
+# Datos de cada evento y de cada computadora: no se suben nunca.
+*.db
+*.db-shm
+*.db-wal
+**/audios/
+danzapp-ca.key
+danzapp-ca.crt
+*.key
+*.pem
+desarrollador.json
+.env
+.env.*
+
+# Ejecutables (se generan con go build; ver codigo-fuente/README.md).
+**/danzapp-linux
+**/danzapp-linux-*
+*.exe
+
+# Dependencias y archivos temporales.
+node_modules/
+*.log
+.DS_Store
+.claude/settings.local.json
+
+# Estado local de herramientas del editor.
+.impeccable/
+
+# Respaldos comprimidos (pueden incluir bases de datos).
+*.zip

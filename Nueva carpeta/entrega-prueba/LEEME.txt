@@ -1,0 +1,19 @@
+DANZAPP — VERSIÓN DE PRUEBA EN RED LOCAL
+
+La actualización se activa al cerrar la versión anterior y volver a abrir el programa desde esta carpeta. En Linux ejecutá ./danzapp-linux. En Windows abrí DanzApp.exe. Mantené abierta la ventana del servidor.
+
+Conectá la computadora y la tablet a la misma red. En Configuración / Admin, copiá el enlace individual del juez y abrilo en la tablet, o tocá «Mostrar QR» y escanealo con la cámara de la tablet. El enlace usa la dirección detectada de esta computadora; puede cambiar al conectar otra red. Si no abre, comprobá que ambos dispositivos estén en la misma red y que el cortafuegos permita los puertos 3000 y 3443. Evitá redes públicas.
+
+DEVOLUCIONES DE VOZ (HTTPS)
+Para grabar audio, el navegador exige una conexión segura. La primera vez que se abre, DanzApp crea en esta carpeta su propio certificado (danzapp-ca.crt y danzapp-ca.key) y atiende HTTPS en el puerto 3443. Preparación, una sola vez por tablet:
+  1. En Configuración / Admin, en «Jueces», tocá «QR del asistente» y escanealo con la tablet (o abrí en la tablet http://<IP de esta computadora>:3000/instalar).
+  2. Seguí los pasos para instalar el certificado y probá el micrófono.
+  3. Activá «Enlaces seguros (HTTPS)» y usá los enlaces o QR de cada juez.
+El certificado se reutiliza en otros eventos con esta misma carpeta. danzapp-ca.key es privado: no lo compartas ni lo subas a Internet (solo sirve para direcciones de redes locales). Si lo borrás, se crea uno nuevo y hay que volver a instalarlo en las tablets.
+Los audios se guardan en la carpeta «audios». En el Organizador se escuchan en el detalle de cada rutina y se descargan todos con «Audios (ZIP)».
+
+Las notas se guardan en danzapp.db de esta carpeta y aparecen en el organizador. El enlace permite acceder a la planilla de ese juez: compartilo solo con él. La vista de administrador solo está disponible desde esta computadora.
+
+Para cargar participantes desde Excel: Rutinas → «Descargar plantilla», completala y «Importar planilla».
+
+La versión es de prueba: antes de un evento, verificá el flujo con todas las tablets y hacé una copia de la carpeta con el programa cerrado (incluye la base, los audios y el certificado). No se ha probado en una tablet física ni en Windows. danzapp-respaldo-antes-del-cambio.db contiene una copia de seguridad tomada antes de una actualización anterior. El código fuente está en codigo-fuente.

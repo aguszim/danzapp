@@ -82,13 +82,13 @@ func TestAudioChunksAppendInOrderAndReplaceOnNewTake(t *testing.T) {
 	if w.Code != 403 {
 		t.Fatal("tablet listó audios", w.Code)
 	}
-	// Un archivo que no es audio debe fallar sin entregar un ZIP incompleto.
+	// Un archivo que no se puede convertir a MP3 se entrega igual, en su formato original.
 	r = httptest.NewRequest("GET", "/api/export/audios.zip", nil)
 	r.RemoteAddr, r.Host = "127.0.0.1:1", "127.0.0.1:3000"
 	w = httptest.NewRecorder()
 	h.ServeHTTP(w, r)
-	if w.Code != http.StatusInternalServerError {
-		t.Fatalf("audio inválido: %d", w.Code)
+	if w.Code != http.StatusOK || !strings.Contains(w.Body.String(), "Juez_Ana Paz.webm") {
+		t.Fatalf("debería entregar el original: %d", w.Code)
 	}
 	r = httptest.NewRequest("GET", "/api/audio/file?routine=r1&judge=j1", nil)
 	r.RemoteAddr, r.Host = "127.0.0.1:1", "127.0.0.1:3000"
@@ -152,5 +152,37 @@ func TestExportaAudioMP3(t *testing.T) {
 	validar.Stdin = bytes.NewReader(mp3)
 	if detalle, err := validar.CombinedOutput(); err != nil {
 		t.Fatalf("MP3 inválido: %v %s", err, detalle)
+	}
+}
+
+func TestSinFFmpegEntregaLosOriginales(t *testing.T) {
+	anterior := buscarConversor
+	buscarConversor = func() string { return "" }
+	defer func() { buscarConversor = anterior }()
+	s, err := openStore(filepath.Join(t.TempDir(), "evento.db"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer s.Close()
+	s.db.Exec(`INSERT INTO event_state (id,data) VALUES (1,?)`, `{"judges":[{"id":"j1","name":"Ana"}],"routines":[{"id":"r1","order":1,"competitor":"Sol","academy":"Ritmo"}]}`)
+	if _, err := s.guardarFragmento("r1", "j1", "t1", 0, true, 2, "audio/webm", []byte("ORIGINAL")); err != nil {
+		t.Fatal(err)
+	}
+	var salida bytes.Buffer
+	if err := zipAudios(s, &salida); err != nil {
+		t.Fatal("sin FFmpeg no debería fallar:", err)
+	}
+	z, _ := zip.NewReader(bytes.NewReader(salida.Bytes()), int64(salida.Len()))
+	nombres := map[string]string{}
+	for _, f := range z.File {
+		rc, _ := f.Open()
+		b, _ := io.ReadAll(rc)
+		nombres[f.Name] = string(b)
+	}
+	if nombres["audios/Ritmo/001_Sol/Juez_Ana.webm"] != "ORIGINAL" {
+		t.Fatal("no entregó el original", nombres)
+	}
+	if !strings.Contains(nombres["LEEME - formato de audios.txt"], "FFmpeg no está") {
+		t.Fatal("falta la explicación", nombres)
 	}
 }

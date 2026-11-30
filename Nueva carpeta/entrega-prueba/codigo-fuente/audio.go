@@ -8,6 +8,7 @@ package main
 
 import (
 	"archive/zip"
+	"bytes"
 	"database/sql"
 	"encoding/json"
 	"errors"
@@ -279,23 +280,26 @@ func nombreArchivo(texto string) string {
 	return texto
 }
 
-// convertirAudioMP3 conserva el original y convierte la grabación para exportarla.
-func convertirAudioMP3(origen string, destino io.Writer) error {
+// buscarConversor devuelve la ruta de FFmpeg (junto a DanzApp o en PATH), o "" si no está.
+var buscarConversor = func() string {
 	nombre := "ffmpeg"
 	if runtime.GOOS == "windows" {
 		nombre += ".exe"
 	}
-	exe, err := os.Executable()
-	if err != nil {
-		return err
-	}
-	conversor := filepath.Join(filepath.Dir(exe), nombre)
-	if _, err := os.Stat(conversor); err != nil {
-		conversor, err = exec.LookPath(nombre)
-		if err != nil {
-			return fmt.Errorf("falta %s junto a DanzApp o en PATH", nombre)
+	if exe, err := os.Executable(); err == nil {
+		junto := filepath.Join(filepath.Dir(exe), nombre)
+		if _, err := os.Stat(junto); err == nil {
+			return junto
 		}
 	}
+	if ruta, err := exec.LookPath(nombre); err == nil {
+		return ruta
+	}
+	return ""
+}
+
+// convertirAudioMP3 conserva el original y convierte la grabación para exportarla.
+func convertirAudioMP3(conversor, origen string, destino io.Writer) error {
 	cmd := exec.Command(conversor, "-nostdin", "-hide_banner", "-loglevel", "error", "-i", origen, "-vn", "-codec:a", "libmp3lame", "-b:a", "96k", "-f", "mp3", "pipe:1")
 	cmd.Stdout = destino
 	var detalle strings.Builder
@@ -336,6 +340,8 @@ func zipAudios(s *Store, w io.Writer) error {
 		return audios[i].RoutineID+audios[i].JudgeID < audios[j].RoutineID+audios[j].JudgeID
 	})
 	z := zip.NewWriter(w)
+	conversor := buscarConversor()
+	originales, fallidos := 0, []string{}
 	for _, a := range audios {
 		carpeta, juez := "Rutina "+a.RoutineID, "Juez "+a.JudgeID
 		academia := "Sin academia"
@@ -359,13 +365,47 @@ func zipAudios(s *Store, w io.Writer) error {
 		if !a.Complete {
 			juez += " (incompleto)"
 		}
-		nombre := fmt.Sprintf("audios/%s/%s/%s.mp3", nombreArchivo(academia), carpeta, nombreArchivo(juez))
-		destino, err := z.CreateHeader(&zip.FileHeader{Name: nombre, Method: zip.Store, Modified: time.Now()})
+		base := fmt.Sprintf("audios/%s/%s/%s", nombreArchivo(academia), carpeta, nombreArchivo(juez))
+		origen := s.rutaAudio(a.RoutineID, a.JudgeID, a.Mime)
+		// Con FFmpeg se entrega MP3; si no está o la conversión falla, va el original.
+		contenido, extension := []byte(nil), ".mp3"
+		if conversor != "" {
+			var mp3 bytes.Buffer
+			if err := convertirAudioMP3(conversor, origen, &mp3); err == nil {
+				contenido = mp3.Bytes()
+			} else {
+				fallidos = append(fallidos, base)
+				s.registrar("ERROR", "exportación de audios", base+": "+err.Error())
+			}
+		}
+		if contenido == nil {
+			original, err := os.ReadFile(origen)
+			if err != nil {
+				continue // el archivo ya no está en disco
+			}
+			contenido, extension = original, extensionAudio(a.Mime)
+			originales++
+		}
+		destino, err := z.CreateHeader(&zip.FileHeader{Name: base + extension, Method: zip.Store, Modified: time.Now()})
 		if err != nil {
 			return err
 		}
-		if err := convertirAudioMP3(s.rutaAudio(a.RoutineID, a.JudgeID, a.Mime), destino); err != nil {
-			return fmt.Errorf("%s: %w", nombre, err)
+		if _, err := destino.Write(contenido); err != nil {
+			return err
+		}
+	}
+	if originales > 0 {
+		aviso := "Algunos audios van en su formato original (WebM/M4A), sin convertir a MP3.\n"
+		if conversor == "" {
+			aviso = "Los audios van en su formato original (WebM/M4A) porque FFmpeg no está junto a DanzApp.\n" +
+				"Se escuchan con VLC o con el navegador. Para recibirlos en MP3, poné ffmpeg (o ffmpeg.exe en Windows)\n" +
+				"en la carpeta de DanzApp y volvé a descargar.\n"
+		}
+		for _, f := range fallidos {
+			aviso += "No se pudo convertir: " + f + "\n"
+		}
+		if nota, err := z.Create("LEEME - formato de audios.txt"); err == nil {
+			nota.Write([]byte(aviso))
 		}
 	}
 	return z.Close()
@@ -418,7 +458,7 @@ func rutasAudioMesa(s *Store, mux *http.ServeMux) {
 		defer temporal.Close()
 		if err := zipAudios(s, temporal); err != nil {
 			s.registrar("ERROR", ipCliente(r), "Exportación de audios: "+err.Error())
-			http.Error(w, "No se pudieron convertir los audios a MP3. Revisá que FFmpeg esté disponible y que las grabaciones sean válidas.", http.StatusInternalServerError)
+			http.Error(w, "No se pudo armar el ZIP de audios.", http.StatusInternalServerError)
 			return
 		}
 		if _, err := temporal.Seek(0, io.SeekStart); err != nil {

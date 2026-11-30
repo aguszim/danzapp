@@ -89,6 +89,7 @@ func handler(s *Store) http.Handler {
 	rutasAudioMesa(s, mux)
 	rutasAcceso(s, mux)
 	rutasConflictos(s, mux)
+	rutasDiagnostico(s, mux)
 	mux.HandleFunc("/api/dev-login", ingresoDesarrollador(s.dir))
 	mux.HandleFunc("/juez/", func(w http.ResponseWriter, r *http.Request) {
 		if r.Method != "GET" {
@@ -214,7 +215,7 @@ func handler(s *Store) http.Handler {
 	})
 	sub, _ := fs.Sub(webFiles, "web")
 	mux.Handle("/", http.FileServer(http.FS(sub)))
-	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+	return registroRespuestas(s, http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		if r.Method != http.MethodGet && r.Method != http.MethodHead {
 			if origin := r.Header.Get("Origin"); origin != "" {
 				u, err := url.Parse(origin)
@@ -228,7 +229,7 @@ func handler(s *Store) http.Handler {
 		w.Header().Set("Referrer-Policy", "no-referrer")
 		// Las tablets de los jueces solo acceden a su planilla, a su API y a los archivos estáticos (JS, CSS, fuentes).
 		judgePath := strings.HasPrefix(r.URL.Path, "/juez/") || strings.HasPrefix(r.URL.Path, "/api/judge/") ||
-			strings.HasPrefix(r.URL.Path, "/api/judge-audio/") || strings.HasPrefix(r.URL.Path, "/assets/") ||
+			strings.HasPrefix(r.URL.Path, "/api/judge-audio/") || strings.HasPrefix(r.URL.Path, "/api/judge-diag/") || strings.HasPrefix(r.URL.Path, "/assets/") ||
 			esRutaPublica(r.URL.Path)
 		// La mesa: libre en esta computadora; desde otro dispositivo, con PIN (ver acceso.go).
 		if !judgePath && !s.accesoMesa(r) {
@@ -240,7 +241,7 @@ func handler(s *Store) http.Handler {
 			return
 		}
 		mux.ServeHTTP(w, r)
-	})
+	}))
 }
 func main() {
 	if runtime.GOOS == "linux" && os.Getenv("DANZAPP_TERMINAL") != "1" && !isatty.IsTerminal(os.Stdin.Fd()) {
@@ -304,6 +305,7 @@ func main() {
 		fmt.Printf("No se pudo abrir el navegador automáticamente. Abrí %s\n", url)
 	}
 	h := handler(s)
+	s.registrar("INFO", "servidor", fmt.Sprintf("DanzApp iniciado (versión %s, %s/%s, red %s)", Version, runtime.GOOS, runtime.GOARCH, lanHost(listener.Addr().String())))
 	if *addrHTTPS != "" {
 		iniciarHTTPS(*addrHTTPS, filepath.Dir(*dbPath), strconv.Itoa(listener.Addr().(*net.TCPAddr).Port), h)
 	}
@@ -375,11 +377,12 @@ func judgeAPI(s *Store, w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	if r.Method == "GET" {
-		state, _, err := judgeState(r.Context(), s, code)
+		state, juezID, err := judgeState(r.Context(), s, code)
 		if err != nil {
 			http.Error(w, "juez no encontrado", 404)
 			return
 		}
+		s.marcarVista(juezID, ipCliente(r))
 		w.Header().Set("Content-Type", "application/json")
 		w.Header().Set("Cache-Control", "no-store")
 		json.NewEncoder(w).Encode(state)

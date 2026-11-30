@@ -50,6 +50,9 @@ func openStore(path string) (*Store, error) {
 	if err == nil {
 		err = crearTablaConflictos(db)
 	}
+	if err == nil {
+		err = crearTablaDiagnostico(s)
+	}
 	if err != nil {
 		db.Close()
 		return nil, fmt.Errorf("inicializar base: %w", err)

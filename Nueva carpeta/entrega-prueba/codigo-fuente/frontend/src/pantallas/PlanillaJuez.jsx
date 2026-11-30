@@ -3,7 +3,8 @@
 import { ChevronLeft, ChevronRight, Lock, Mic, Pause, Play, Search, Square, Volume2, X } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import { escucharSubidas } from "../subidaAudio.js";
-import { formatearDuracion } from "../hooks/useGrabacion.js";
+import { formatearDuracion, motivoSinGrabacion } from "../hooks/useGrabacion.js";
+import { iniciarDiagnostico, marcarConexion, registrarProblema } from "../diagnostico.js";
 import { useApp } from "../contexto.js";
 import { enviarNotaJuez, guardarBorrador, superponerPendientes, leerPendientes } from "../envioNotas.js";
 import { pesoPorcentual, totalSobre100 } from "../puntajes.js";
@@ -82,6 +83,32 @@ export default function PlanillaJuez() {
     if (grabando && tomaActual && rutinaActual && tomaActual.routineId !== rutinaActual.id)
       detenerGrabacion();
   }, [rutinaActual?.id]);
+  // Diagnóstico (solo tablet): estado y errores para el informe de la mesa.
+  const estadoDiagnosticoRef = useRef({});
+  estadoDiagnosticoRef.current = {
+    notasPendientes: notasPendientes.pendientes.length,
+    audiosPendientes: partesPendientes,
+    puedeGrabar: !motivoSinGrabacion(),
+    motivoSinGrabar: motivoSinGrabacion(),
+  };
+  useEffect(() => iniciarDiagnostico(codigoJuez, () => estadoDiagnosticoRef.current), []);
+  useEffect(() => {
+    if (codigoJuez) marcarConexion(!sincronizacion.errorCarga);
+    if (codigoJuez && sincronizacion.errorCarga) registrarProblema("conexión", sincronizacion.errorCarga);
+  }, [sincronizacion.errorCarga]);
+  useEffect(() => {
+    if (codigoJuez) registrarProblema("envío de nota", errorEnvio);
+  }, [errorEnvio]);
+  useEffect(() => {
+    if (codigoJuez) registrarProblema("grabación", errorGrabacion);
+  }, [errorGrabacion]);
+  useEffect(() => {
+    if (codigoJuez && erroresAudio.length) registrarProblema("subida de audio", erroresAudio.at(-1).texto);
+  }, [erroresAudio.length]);
+  useEffect(() => {
+    if (codigoJuez && notasPendientes.problemas.length)
+      registrarProblema("nota guardada sin conexión", notasPendientes.problemas.at(-1).motivo);
+  }, [notasPendientes.problemas.length]);
   // Rutina en escena: si el juez no está en medio de una calificación, la planilla va sola a esa
   // rutina; si está calificando otra, se le avisa sin interrumpir.
   const enEscenaId = evento.enEscena?.id || null;

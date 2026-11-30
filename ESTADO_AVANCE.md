@@ -23,6 +23,7 @@ Versión de prueba en `Nueva carpeta/entrega-prueba/`: un solo ejecutable (`danz
 - Puesto por categoría (provisional mientras falten notas). Al público solo llegan resultados completos.
 - Proyección con previsualización, modo manual, automático y podio por categoría; lo que está al aire se conserva al recargar.
 - Exportación para Excel (resultados y notas por juez), audios en ZIP y copia de datos.
+- Diagnóstico: registro de problemas (diagnostico.log), reportes de las tablets, problemas detectados con qué hacer en el Organizador e informe descargable (ZIP).
 
 **Seguridad y red**
 - La mesa se usa sin PIN en la computadora servidor; desde otro dispositivo pide el PIN de administración (se cambia en Admin).
@@ -33,7 +34,7 @@ Versión de prueba en `Nueva carpeta/entrega-prueba/`: un solo ejecutable (`danz
 
 - Probar con tablets reales (Android, iPad), en Windows 7/10/11 y en Excel; hacer un simulacro completo con cortes de Wi-Fi.
 - Abrir la planilla en la tablet sin Wi-Fi si se recarga la página (requiere HTTPS y un service worker).
-- Detección de problemas y reporte de diagnóstico (en análisis).
+- Panel de estado en vivo con cada tablet y chequeo previo al evento ("Verificar todo").
 
 ## Pruebas automáticas
 

@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>DanzApp · Ingresar a la mesa</title>
+<style>
+  *{box-sizing:border-box}
+  body{margin:0;min-height:100vh;display:flex;align-items:center;justify-content:center;background:#080705;color:#ddd2b8;font:16px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;padding:20px}
+  form{width:100%;max-width:380px;background:#12100c;border:1px solid #2b2519;border-radius:24px;padding:28px}
+  h1{font:900 28px/1.1 Georgia,serif;margin:0 0 8px;color:#fff}
+  p{color:#a99c7e;font-size:14px;margin:0 0 20px}
+  input{width:100%;font-size:28px;letter-spacing:.3em;text-align:center;padding:14px;border-radius:14px;border:1.5px solid #2a2315;background:#1a1711;color:#fff}
+  input:focus{outline:none;border-color:#e9b84f}
+  button{width:100%;margin-top:16px;border:0;border-radius:999px;padding:15px;font-weight:800;font-size:16px;cursor:pointer;background:linear-gradient(90deg,#a87b23,#f7d67f);color:#12100c}
+  #error{color:#e07a5f;font-weight:700;min-height:24px;margin:12px 0 0;font-size:14px}
+</style>
+</head>
+<body>
+<form id="form">
+  <h1>Mesa de DanzApp</h1>
+  <p>Para usar la mesa desde este dispositivo, ingresá el PIN de administración.</p>
+  <label for="pin" style="position:absolute;left:-9999px">PIN</label>
+  <input id="pin" type="password" inputmode="numeric" autocomplete="current-password" required autofocus>
+  <button>Ingresar</button>
+  <p id="error" role="alert"></p>
+</form>
+<script>
+  document.getElementById("form").onsubmit = async (e) => {
+    e.preventDefault();
+    const error = document.getElementById("error");
+    error.textContent = "";
+    try {
+      const r = await fetch("/api/admin-login", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ pin: document.getElementById("pin").value }),
+      });
+      if (r.ok) return location.replace("/");
+      error.textContent = (await r.json().catch(() => ({}))).error || "No se pudo ingresar.";
+    } catch {
+      error.textContent = "Sin conexión con la mesa.";
+    }
+  };
+</script>
+</body>
+</html>

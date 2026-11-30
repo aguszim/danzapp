@@ -1,7 +1,7 @@
 // Planilla del juez: en la computadora del organizador ("Vista Juez") y en la tablet (/juez/<código>).
 // El juez recorre las rutinas en orden, pone una nota por criterio y la envía.
 import { ChevronLeft, ChevronRight, Lock, Mic, Pause, Play, Search, Square, Volume2, X } from "lucide-react";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { escucharSubidas } from "../subidaAudio.js";
 import { formatearDuracion } from "../hooks/useGrabacion.js";
 import { useApp } from "../contexto.js";
@@ -11,6 +11,8 @@ export default function PlanillaJuez() {
   const [errorEnvio, setErrorEnvio] = useState(""); // motivo por el que la mesa no aceptó la nota
   const [confirmando, setConfirmando] = useState(false); // tarjeta "Confirmá tus notas"
   const [busqueda, setBusqueda] = useState("");
+  const [avisoEscena, setAvisoEscena] = useState(null); // rutina que la mesa mandó a escena mientras el juez calificaba otra
+  const ultimaEscenaRef = useRef(null);
   const {
     codigoJuez,
     evento,
@@ -80,6 +82,23 @@ export default function PlanillaJuez() {
     if (grabando && tomaActual && rutinaActual && tomaActual.routineId !== rutinaActual.id)
       detenerGrabacion();
   }, [rutinaActual?.id]);
+  // Rutina en escena: si el juez no está en medio de una calificación, la planilla va sola a esa
+  // rutina; si está calificando otra, se le avisa sin interrumpir.
+  const enEscenaId = evento.enEscena?.id || null;
+  useEffect(() => {
+    if (!enEscenaId || enEscenaId === ultimaEscenaRef.current || !juezActual) return;
+    ultimaEscenaRef.current = enEscenaId;
+    const indice = rutinasOrdenadas.findIndex((r) => r.id === enEscenaId);
+    if (indice < 0 || rutinasOrdenadas[indice].id === rutinaActual?.id) return;
+    if (puntajes[juezActual.id]?.[enEscenaId]) return; // ya la calificó
+    const ocupado = grabando || confirmando || (Object.keys(notasEnCurso).length > 0 && !puntajeGuardado);
+    if (ocupado) setAvisoEscena(rutinasOrdenadas[indice]);
+    else {
+      setIndiceRutina(indice);
+      setAvisoEscena(null);
+      mostrarAviso(`La mesa envió a escena N.º ${rutinasOrdenadas[indice].order}`);
+    }
+  }, [enEscenaId, juezActual?.id]);
   /** La próxima rutina que le toca a este juez según el orden de salida. */
   const rutinaEsperada = juezActual
     ? rutinasOrdenadas.find((rutina) => !rutina.closed && !puntajes[juezActual.id]?.[rutina.id])
@@ -393,6 +412,9 @@ export default function PlanillaJuez() {
                       {rutinasOrdenadas.length}
                     </span>
                     <span className={puntajeGuardado ? "text-[#e9b84f]" : "text-[#a99c7e]"}>
+                      {rutinaActual.id === enEscenaId && (
+                        <span className="text-[#f7d67f] mr-2">● En escena</span>
+                      )}
                       {puntajeGuardado ? "✓ Ya calificada" : "● Por calificar"}
                     </span>
                   </div>
@@ -444,6 +466,32 @@ export default function PlanillaJuez() {
                     <ChevronRight size={16} />
                   </button>
                 </div>
+                {avisoEscena && avisoEscena.id !== rutinaActual.id && (
+                  <div
+                    role="alert"
+                    className="mt-3 flex flex-wrap items-center justify-between gap-2 rounded-[14px] border border-[#f7d67f] bg-[#2a2315] px-4 py-3 text-[13px] font-bold text-[#f7d67f]"
+                  >
+                    <span>{`La mesa envió a escena N.º ${avisoEscena.order} ${avisoEscena.competitor}. Terminá esta cuando quieras.`}</span>
+                    <span className="flex gap-2">
+                      <button
+                        onClick={() => {
+                          irARutina(avisoEscena);
+                          setAvisoEscena(null);
+                        }}
+                        className="rounded-full btn-gold px-3 py-1.5 text-[12px] font-bold"
+                      >
+                        Ir ahora
+                      </button>
+                      <button
+                        onClick={() => setAvisoEscena(null)}
+                        aria-label="Cerrar aviso"
+                        className="rounded-full btn-secondary px-2 py-1.5"
+                      >
+                        <X size={14} />
+                      </button>
+                    </span>
+                  </div>
+                )}
                 {fueraDeOrden && (
                   <div
                     role="status"

@@ -2,6 +2,7 @@
 import { generarId } from "../constantes.js";
 import { Trash2 } from "lucide-react";
 import { useApp } from "../contexto.js";
+import AccesoMesa from "../componentes/AccesoMesa.jsx";
 import { nombreRepetido, renombrarCategoria, rutinasQueUsan } from "../categorias.js";
 export default function AdminEventoYCategorias() {
   const {
@@ -258,6 +259,7 @@ export default function AdminEventoYCategorias() {
           ))}
         </div>
       </section>
+      <AccesoMesa />
     </div>
   );
 }

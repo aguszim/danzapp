@@ -40,7 +40,8 @@ var (
 // rutasPublicas pueden abrirse desde cualquier dispositivo de la red: asistente de instalación del
 // certificado, prueba de micrófono y descarga del certificado de la CA (que no es secreto).
 func esRutaPublica(ruta string) bool {
-	return ruta == "/instalar" || ruta == "/prueba" || ruta == "/certificado/danzapp-ca.crt"
+	return ruta == "/instalar" || ruta == "/prueba" || ruta == "/certificado/danzapp-ca.crt" ||
+		ruta == "/acceso" || ruta == "/api/admin-login"
 }
 
 func paginaConDatos(w http.ResponseWriter, nombre string) {
@@ -62,10 +63,6 @@ func paginaConDatos(w http.ResponseWriter, nombre string) {
 func handler(s *Store) http.Handler {
 	mux := http.NewServeMux()
 	mux.HandleFunc("/api/lan", func(w http.ResponseWriter, r *http.Request) {
-		if !isLocal(r) {
-			http.Error(w, "no autorizado", 403)
-			return
-		}
 		w.Header().Set("Content-Type", "application/json")
 		datos := map[string]string{"host": lanHost(r.Host)}
 		if ca != nil && datos["host"] != "" {
@@ -89,6 +86,9 @@ func handler(s *Store) http.Handler {
 	mux.HandleFunc("/api/judge/", func(w http.ResponseWriter, r *http.Request) { judgeAPI(s, w, r) })
 	mux.HandleFunc("/api/judge-audio/", func(w http.ResponseWriter, r *http.Request) { audioJuez(s, w, r) })
 	rutasAudioMesa(s, mux)
+	rutasAcceso(s, mux)
+	rutasHistorial(s, mux)
+	rutasConflictos(s, mux)
 	mux.HandleFunc("/api/dev-login", ingresoDesarrollador(s.dir))
 	mux.HandleFunc("/juez/", func(w http.ResponseWriter, r *http.Request) {
 		if r.Method != "GET" {
@@ -197,7 +197,12 @@ func handler(s *Store) http.Handler {
 				http.Error(w, "conflicto de versión", 409)
 				return
 			}
+			var anterior string
+			tx.QueryRowContext(r.Context(), `SELECT data FROM event_state WHERE id=1`).Scan(&anterior)
 			_, err = tx.ExecContext(r.Context(), `INSERT INTO event_state(id,data) VALUES(1,?) ON CONFLICT(id) DO UPDATE SET data=excluded.data`, string(b))
+			if err == nil {
+				err = anotarHistorial(tx, origenPeticion(r), describirCambios([]byte(anterior), b))
+			}
 			if err != nil {
 				http.Error(w, "error de guardado", 500)
 				return
@@ -230,8 +235,13 @@ func handler(s *Store) http.Handler {
 		judgePath := strings.HasPrefix(r.URL.Path, "/juez/") || strings.HasPrefix(r.URL.Path, "/api/judge/") ||
 			strings.HasPrefix(r.URL.Path, "/api/judge-audio/") || strings.HasPrefix(r.URL.Path, "/assets/") ||
 			esRutaPublica(r.URL.Path)
-		if !judgePath && (!isLocal(r) || !loopbackHost(r.Host)) {
-			http.Error(w, "solo disponible en la computadora del organizador", 403)
+		// La mesa: libre en esta computadora; desde otro dispositivo, con PIN (ver acceso.go).
+		if !judgePath && !s.accesoMesa(r) {
+			if !isLocal(r) && hostIPPrivada(r.Host) && r.Method == http.MethodGet && !strings.HasPrefix(r.URL.Path, "/api/") {
+				http.Redirect(w, r, "/acceso", http.StatusSeeOther)
+				return
+			}
+			http.Error(w, "solo disponible en la computadora del organizador o con el PIN de la mesa", 403)
 			return
 		}
 		mux.ServeHTTP(w, r)
@@ -263,7 +273,20 @@ func main() {
 	addr := flag.String("addr", "0.0.0.0:3000", "dirección de escucha")
 	addrHTTPS := flag.String("https", "0.0.0.0:3443", "dirección de escucha HTTPS (vacío para desactivar)")
 	claveDev := flag.String("clave-desarrollador", "", "crea desarrollador.json con usuario:clave y termina")
+	pinMesa := flag.String("pin-mesa", "", "cambia el PIN para usar la mesa desde otros dispositivos y termina")
 	flag.Parse()
+	if *pinMesa != "" {
+		s, err := openStore(*dbPath)
+		if err == nil {
+			err = s.guardarPIN(*pinMesa)
+			s.Close()
+		}
+		if err != nil {
+			log.Fatal(err)
+		}
+		fmt.Println("Listo: PIN de la mesa actualizado; se cerraron las sesiones de otros dispositivos.")
+		return
+	}
 	if *claveDev != "" {
 		if err := guardarCredencialDesarrollador(filepath.Dir(*dbPath), *claveDev); err != nil {
 			log.Fatal(err)
@@ -477,15 +500,45 @@ func judgeAPI(s *Store, w http.ResponseWriter, r *http.Request) {
 			json.Unmarshal(raw, &current)
 		}
 		if !sameValues(current.Values, input.ExpectedValues) {
-			http.Error(w, "conflicto: la mesa ya tiene otra nota tuya para esta rutina y se conservó esa", 409)
+			// Se conserva la nota de la mesa y la de la tablet queda guardada para que la mesa elija.
+			var juecesYRutinas estadoParaComparar
+			json.Unmarshal([]byte(raw), &juecesYRutinas)
+			juez := "Juez"
+			if j, ok := porID(juecesYRutinas.Judges)[id]; ok {
+				juez = "Juez " + texto(j, "name")
+			}
+			if guardarConflicto(tx, input.RoutineID, id, input.Values) == nil &&
+				anotarHistorial(tx, juez+" (tablet)", []string{"Llegó una nota en conflicto para " + nombreRutina(porID(juecesYRutinas.Routines)[input.RoutineID]) + ": la mesa tiene que elegir"}) == nil {
+				tx.Commit()
+			}
+			http.Error(w, "conflicto: la mesa ya tenía otra nota tuya para esta rutina; va a comparar las dos y elegir", 409)
 			return
 		}
 	}
 	score, _ := json.Marshal(map[string]any{"values": input.Values, "comment": "", "outOfOrder": input.OutOfOrder, "scheduledOrder": input.ScheduledOrder, "actualOrder": input.ActualOrder})
+	_, corrige := scores[id][input.RoutineID]
 	scores[id][input.RoutineID] = score
 	data["scores"], _ = json.Marshal(scores)
 	updated, _ := json.Marshal(data)
 	if _, err = tx.ExecContext(r.Context(), "UPDATE event_state SET data=? WHERE id=1", string(updated)); err != nil {
+		http.Error(w, "error de guardado", 500)
+		return
+	}
+	var juecesYRutinas estadoParaComparar
+	json.Unmarshal(updated, &juecesYRutinas)
+	nombreJuez := "Juez"
+	if j, ok := porID(juecesYRutinas.Judges)[id]; ok {
+		nombreJuez = "Juez " + texto(j, "name")
+	}
+	frase := "Calificó "
+	if corrige {
+		frase = "Corrigió su nota de "
+	}
+	frase += nombreRutina(porID(juecesYRutinas.Routines)[input.RoutineID])
+	if input.OutOfOrder {
+		frase += " (fuera de orden)"
+	}
+	if err = anotarHistorial(tx, nombreJuez+" (tablet)", []string{frase}); err != nil {
 		http.Error(w, "error de guardado", 500)
 		return
 	}

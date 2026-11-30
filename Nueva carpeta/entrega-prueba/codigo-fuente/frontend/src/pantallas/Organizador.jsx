@@ -3,6 +3,8 @@ import { Download, Eye, Trophy, Megaphone, X } from "lucide-react";
 import { Fragment } from "react";
 import { estiloChip, estiloFiltro } from "../estilosEnLinea.js";
 import { useApp } from "../contexto.js";
+import HistorialCambios from "../componentes/HistorialCambios.jsx";
+import ConflictosNotas from "../componentes/ConflictosNotas.jsx";
 import { claveCategoria, juecesDeRutina, nombreCategoria, pesoPorcentual } from "../puntajes.js";
 import { opcionesDeGrupo } from "../categorias.js";
 import { aCsv, descargarArchivo, filasNotasPorJuez, filasResultados } from "../exportar.js";
@@ -18,6 +20,7 @@ export default function Organizador() {
     errorEdicion,
     estaCompleta,
     evento,
+    setEvento,
     filtroOrgEdad,
     filtroOrgEstado,
     filtroOrgEstilo,
@@ -87,6 +90,19 @@ export default function Organizador() {
     return posicion < 0 ? categorias[indiceGrupo]?.items.length || 0 : posicion;
   };
   // Al abrir una rutina ya calificada, mostrar las notas guardadas (no las de la rutina anterior).
+  // --- Rutina en escena: la mesa la envía a las tablets de los jueces ---
+  const enEscenaId = evento.enEscena?.id || null;
+  const rutinaEnEscena = rutinas.find((r) => r.id === enEscenaId);
+  const enviarAEscena = (rutina) => {
+    setEvento({ ...evento, enEscena: rutina ? { id: rutina.id, desde: new Date().toISOString() } : null });
+    mostrarAviso(
+      rutina ? `N.º ${rutina.order} ${rutina.competitor} en escena: enviada a los jueces` : "Escena liberada",
+    );
+  };
+  /** La siguiente en el orden de salida que no esté cerrada ni completa. */
+  const siguienteParaEscena = rutinasOrdenadas.find(
+    (r) => (!rutinaEnEscena || r.order > rutinaEnEscena.order) && !r.closed && !estaCompleta(r),
+  );
   const publicarRutina = (rutinaId) => {
     setVivoRutinaId(rutinaId);
     setVivoModo("Manual");
@@ -409,6 +425,13 @@ export default function Organizador() {
         <td onClick={(e) => e.stopPropagation()} className="py-4">
           <div className="flex flex-wrap gap-1.5">
             <button
+              onClick={() => enviarAEscena(enEscenaId === rutina.id ? null : rutina)}
+              aria-pressed={enEscenaId === rutina.id}
+              className={`rounded-full px-3.5 py-1.5 text-[11px] font-bold border ${enEscenaId === rutina.id ? "btn-gold" : "btn-secondary border-[var(--line)]"}`}
+            >
+              {enEscenaId === rutina.id ? "● En escena" : "A escena"}
+            </button>
+            <button
               onClick={() => publicarRutina(rutina.id)}
               className="rounded-full btn-gold px-3.5 py-1.5 text-[11px] font-bold flex items-center gap-1"
             >
@@ -474,6 +497,37 @@ export default function Organizador() {
             <Download size={16} />
             {" Copia de datos"}
           </button>
+        </div>
+      </div>
+      <ConflictosNotas />
+      <div className="rounded-[20px] border border-[var(--line)] bg-[var(--card)] p-4 flex flex-wrap items-center justify-between gap-3">
+        <p className="text-[14px]">
+          <span className="text-[11px] font-extrabold uppercase tracking-[0.14em] text-[#e9b84f] mr-2">
+            En escena
+          </span>
+          {rutinaEnEscena ? (
+            <b>{`N.º ${rutinaEnEscena.order} · ${rutinaEnEscena.competitor}${rutinaEnEscena.choreo ? ` «${rutinaEnEscena.choreo}»` : ""}`}</b>
+          ) : (
+            <span className="text-[#a99c7e]">ninguna: los jueces siguen su orden</span>
+          )}
+        </p>
+        <div className="flex flex-wrap gap-2">
+          {siguienteParaEscena && (
+            <button
+              onClick={() => enviarAEscena(siguienteParaEscena)}
+              className="rounded-full btn-gold px-4 py-2 text-[12px] font-bold"
+            >
+              {`Pasar a N.º ${siguienteParaEscena.order} ${siguienteParaEscena.competitor}`}
+            </button>
+          )}
+          {rutinaEnEscena && (
+            <button
+              onClick={() => enviarAEscena(null)}
+              className="rounded-full btn-secondary px-4 py-2 text-[12px] font-bold"
+            >
+              Liberar escena
+            </button>
+          )}
         </div>
       </div>
       {avisoFueraDeOrden && (
@@ -1034,6 +1088,7 @@ export default function Organizador() {
           </div>
         )}
       </div>
+      <HistorialCambios />
     </div>
   );
 }

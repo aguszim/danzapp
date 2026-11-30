@@ -114,6 +114,11 @@ export function useSincronizacion({ codigoJuez, estado, aplicar }) {
       try {
         const url = codigoJuez ? "/api/judge/" + encodeURIComponent(codigoJuez) : "/api/state";
         const respuesta = await fetch(url, { cache: "no-store" });
+        const enOtroDispositivo = location.hostname !== "127.0.0.1" && location.hostname !== "localhost";
+        if (!codigoJuez && respuesta.status === 403 && enOtroDispositivo) {
+          location.href = "/acceso"; // sesión remota vencida (por ejemplo, cambió el PIN)
+          return;
+        }
         if (!respuesta.ok) {
           throw Error(
             codigoJuez

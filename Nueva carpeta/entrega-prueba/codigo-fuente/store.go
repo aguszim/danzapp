@@ -46,6 +46,17 @@ func openStore(path string) (*Store, error) {
 			return nil, fmt.Errorf("inicializar base: %w", err)
 		}
 	}
+	err = crearTablasAcceso(db)
+	if err == nil {
+		err = crearTablaHistorial(db)
+	}
+	if err == nil {
+		err = crearTablaConflictos(db)
+	}
+	if err != nil {
+		db.Close()
+		return nil, fmt.Errorf("inicializar base: %w", err)
+	}
 	return s, nil
 }
 func (s *Store) Close() error { return s.db.Close() }

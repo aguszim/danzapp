@@ -43,7 +43,13 @@ export function marcarConexion(conectada) {
 export function iniciarDiagnostico(codigo, obtenerEstado) {
   if (!codigo) return () => {};
   const alError = (e) =>
-    registrarProblema("error de la página", e.message || e.reason?.message || String(e.reason || e));
+    registrarProblema(
+      "error de la página",
+      `${e.message || e.reason?.message || String(e.reason || e)} ${e.error?.stack || e.reason?.stack || ""}`.slice(
+        0,
+        600,
+      ),
+    );
   window.addEventListener("error", alError);
   window.addEventListener("unhandledrejection", alError);
   const enviar = async () => {

@@ -35,6 +35,7 @@ import DialogoEliminar from "./componentes/DialogoEliminar.jsx";
 import FantasmaArrastre from "./componentes/FantasmaArrastre.jsx";
 import Aviso from "./componentes/Aviso.jsx";
 import AdminEventoYCategorias from "./pantallas/AdminEventoYCategorias.jsx";
+import EstadoSistema from "./componentes/EstadoSistema.jsx";
 import AdminCriteriosYJueces from "./pantallas/AdminCriteriosYJueces.jsx";
 import Rutinas from "./pantallas/Rutinas.jsx";
 import PlanillaJuez from "./pantallas/PlanillaJuez.jsx";
@@ -193,6 +194,30 @@ export default function App() {
         })
         .catch(() => {});
     }
+  }, []);
+
+  // Diagnóstico de la mesa: si la página tiene un error inesperado, se anota en el servidor.
+  useEffect(() => {
+    if (codigoJuez) return undefined;
+    const avisar = (e) =>
+      fetch("/api/diagnostico/falla", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          tipo: "error de la página",
+          mensaje:
+            `${e.message || e.reason?.message || String(e.reason || e)} ${e.error?.stack || e.reason?.stack || ""}`.slice(
+              0,
+              600,
+            ),
+        }),
+      }).catch(() => {});
+    window.addEventListener("error", avisar);
+    window.addEventListener("unhandledrejection", avisar);
+    return () => {
+      window.removeEventListener("error", avisar);
+      window.removeEventListener("unhandledrejection", avisar);
+    };
   }, []);
 
   useEffect(() => {
@@ -688,7 +713,8 @@ export default function App() {
           </p>
         )}
         {!codigoJuez && <Navegacion />}
-        <main className="mx-auto max-w-[1440px] px-5 lg:px-7 py-6 pb-16">
+        <main className="w-full py-2 pb-16">
+          {pantalla === "admin" && <EstadoSistema />}
           {pantalla === "admin" && <AdminEventoYCategorias />}
           {pantalla === "rutinas" && <Rutinas />}
           {pantalla === "admin" && <AdminCriteriosYJueces />}

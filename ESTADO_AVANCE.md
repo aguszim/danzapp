@@ -12,7 +12,7 @@ Versión de prueba en `Nueva carpeta/entrega-prueba/`: un solo ejecutable (`danz
 
 **Calificación**
 - Planilla del juez en la tablet: notas sin precargar, confirmación antes de enviar, búsqueda y calificación fuera de orden.
-- Sin conexión: borradores y notas guardadas en la tablet que se envían solas al volver la red.
+- Sin conexión: borradores y notas guardadas en la tablet que se envían solas al volver la red; la planilla abre aunque se recargue sin Wi-Fi (con HTTPS). Probado en un Moto G31.
 - La mesa puede calificar en nombre de un juez; mientras lo hace, esa rutina queda bloqueada en la tablet del juez con un aviso.
 - Notas en conflicto (llegadas tarde y distintas de la que cargó la mesa): la mesa las compara y elige.
 - Rutina en escena: la mesa la envía a las tablets; si el juez está calificando otra, recibe un aviso sin interrumpirlo.
@@ -23,7 +23,8 @@ Versión de prueba en `Nueva carpeta/entrega-prueba/`: un solo ejecutable (`danz
 - Puesto por categoría (provisional mientras falten notas). Al público solo llegan resultados completos.
 - Proyección con previsualización, modo manual, automático y podio por categoría; lo que está al aire se conserva al recargar.
 - Exportación para Excel (resultados y notas por juez), audios en ZIP y copia de datos.
-- Diagnóstico: registro de problemas (diagnostico.log), reportes de las tablets, problemas detectados con qué hacer en el Organizador e informe descargable (ZIP).
+- Diagnóstico: solo registra fallas reales (errores del servidor, cuelgues de la página, notas trabadas), con qué hacer en el Organizador, informe descargable (ZIP) y «Verificar todo» antes del evento.
+- En Admin, cada juez muestra si su tablet está conectada.
 
 **Seguridad y red**
 - La mesa se usa sin PIN en la computadora servidor; desde otro dispositivo pide el PIN de administración (se cambia en Admin).
@@ -32,9 +33,7 @@ Versión de prueba en `Nueva carpeta/entrega-prueba/`: un solo ejecutable (`danz
 
 ## Pendiente
 
-- Probar con tablets reales (Android, iPad), en Windows 7/10/11 y en Excel; hacer un simulacro completo con cortes de Wi-Fi.
-- Abrir la planilla en la tablet sin Wi-Fi si se recarga la página (requiere HTTPS y un service worker).
-- Panel de estado en vivo con cada tablet y chequeo previo al evento ("Verificar todo").
+- Probar con más tablets (iPad y otros Android), en Windows 7/10/11 y en Excel; hacer un simulacro completo con cortes de Wi-Fi.
 
 ## Pruebas automáticas
 

@@ -289,11 +289,6 @@ input[type="range"].slider-warm::-moz-range-thumb{
 }
 
 @media (min-width:768px) and (max-width:1024px){
-  main{
-    padding-left:20px!important;
-    padding-right:20px!important
-  }
-
   section, div{
     max-width:100%
   }
@@ -323,11 +318,6 @@ input[type="range"].slider-warm::-moz-range-thumb{
 /* Layout ancho: contenedor principal y respiración entre secciones. Solo espaciado. */
 
 @media (min-width:1025px){
-  main{
-    padding-left:28px!important;
-    padding-right:28px!important
-  }
-
   main > div{
     row-gap:24px
   }
@@ -342,11 +332,6 @@ main, nav > div, header, section, table{
 }
 
 @media (max-width:767px){
-  main{
-    padding-left:16px!important;
-    padding-right:16px!important
-  }
-
   section{
     padding:22px!important
   }

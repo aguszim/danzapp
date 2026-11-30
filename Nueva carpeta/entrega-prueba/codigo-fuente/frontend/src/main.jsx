@@ -8,3 +8,8 @@ createRoot(document.getElementById("root")).render(
     <App />
   </StrictMode>,
 );
+
+// En la tablet del juez, guardar la planilla para poder abrirla sin Wi-Fi (necesita HTTPS o localhost).
+if (location.pathname.startsWith("/juez/") && "serviceWorker" in navigator && window.isSecureContext) {
+  navigator.serviceWorker.register("/sw.js").catch(() => {});
+}

@@ -8,6 +8,7 @@ import (
 	"net/http"
 	"net/http/httptest"
 	"os"
+	"os/exec"
 	"path/filepath"
 	"strings"
 	"testing"
@@ -81,20 +82,13 @@ func TestAudioChunksAppendInOrderAndReplaceOnNewTake(t *testing.T) {
 	if w.Code != 403 {
 		t.Fatal("tablet listó audios", w.Code)
 	}
+	// Un archivo que no es audio debe fallar sin entregar un ZIP incompleto.
 	r = httptest.NewRequest("GET", "/api/export/audios.zip", nil)
 	r.RemoteAddr, r.Host = "127.0.0.1:1", "127.0.0.1:3000"
 	w = httptest.NewRecorder()
 	h.ServeHTTP(w, r)
-	lector, err := zip.NewReader(bytes.NewReader(w.Body.Bytes()), int64(w.Body.Len()))
-	if err != nil || len(lector.File) != 1 {
-		t.Fatal("zip", err)
-	}
-	if lector.File[0].Name != "audios/Ritmo/004_Sol - Luna/Juez_Ana Paz.webm" {
-		t.Fatal("nombre en el zip:", lector.File[0].Name)
-	}
-	f, _ := lector.File[0].Open()
-	if contenido, _ := io.ReadAll(f); string(contenido) != "NUEVO" {
-		t.Fatal("contenido del zip")
+	if w.Code != http.StatusInternalServerError {
+		t.Fatalf("audio inválido: %d", w.Code)
 	}
 	r = httptest.NewRequest("GET", "/api/audio/file?routine=r1&judge=j1", nil)
 	r.RemoteAddr, r.Host = "127.0.0.1:1", "127.0.0.1:3000"
@@ -102,5 +96,61 @@ func TestAudioChunksAppendInOrderAndReplaceOnNewTake(t *testing.T) {
 	h.ServeHTTP(w, r)
 	if w.Code != http.StatusOK || w.Body.String() != "NUEVO" || w.Header().Get("Content-Type") != "audio/webm" {
 		t.Fatal("descarga", w.Code, w.Header())
+	}
+}
+
+func TestExportaAudioMP3(t *testing.T) {
+	ffmpeg, err := exec.LookPath("ffmpeg")
+	if err != nil {
+		t.Skip("FFmpeg no disponible")
+	}
+	dir := t.TempDir()
+	s, err := openStore(filepath.Join(dir, "evento.db"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer s.Close()
+	_, err = s.db.Exec(`INSERT INTO event_state (id,data) VALUES (1,?)`, `{"judges":[{"id":"j1","name":"Ana"}],"routines":[{"id":"r1","order":1,"competitor":"Sol","academy":"Ritmo"}]}`)
+	if err != nil {
+		t.Fatal(err)
+	}
+	ruta := s.rutaAudio("r1", "j1", "audio/webm")
+	if err := os.MkdirAll(filepath.Dir(ruta), 0755); err != nil {
+		t.Fatal(err)
+	}
+	if salida, err := exec.Command(ffmpeg, "-v", "error", "-f", "lavfi", "-i", "sine=frequency=440:duration=0.2", "-c:a", "libopus", ruta).CombinedOutput(); err != nil {
+		t.Fatalf("crear audio: %v %s", err, salida)
+	}
+	datos, err := os.ReadFile(ruta)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if _, err := s.guardarFragmento("r1", "j1", "t1", 0, true, 0.2, "audio/webm", datos); err != nil {
+		t.Fatal(err)
+	}
+	var salida bytes.Buffer
+	if err := zipAudios(s, &salida); err != nil {
+		t.Fatal(err)
+	}
+	archivo, err := zip.NewReader(bytes.NewReader(salida.Bytes()), int64(salida.Len()))
+	if err != nil || len(archivo.File) != 1 {
+		t.Fatalf("ZIP: %v", err)
+	}
+	if archivo.File[0].Name != "audios/Ritmo/001_Sol/Juez_Ana.mp3" {
+		t.Fatal(archivo.File[0].Name)
+	}
+	entrada, err := archivo.File[0].Open()
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer entrada.Close()
+	mp3, err := io.ReadAll(entrada)
+	if err != nil {
+		t.Fatal(err)
+	}
+	validar := exec.Command(ffmpeg, "-v", "error", "-f", "mp3", "-i", "pipe:0", "-f", "null", "-")
+	validar.Stdin = bytes.NewReader(mp3)
+	if detalle, err := validar.CombinedOutput(); err != nil {
+		t.Fatalf("MP3 inválido: %v %s", err, detalle)
 	}
 }

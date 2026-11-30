@@ -21,6 +21,7 @@ import (
 	"path/filepath"
 	"regexp"
 	"runtime"
+	"runtime/debug"
 	"sort"
 	"strings"
 	"sync"
@@ -88,15 +89,26 @@ func registroRespuestas(s *Store, siguiente http.Handler) http.Handler {
 	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		g := &grabadorEstado{ResponseWriter: w}
 		siguiente.ServeHTTP(g, r)
-		if g.estado < 400 || !strings.HasPrefix(r.URL.Path, "/api/") || r.URL.Path == "/api/admin-session" {
-			return
-		}
-		nivel := "AVISO"
-		if g.estado >= 500 {
-			nivel = "ERROR"
+		if g.estado < 500 {
+			return // los rechazos normales (nota fuera de rango, PIN incorrecto…) no son fallas
 		}
 		ruta := codigoEnRuta.ReplaceAllString(r.URL.Path, "${1}…")
-		s.registrar(nivel, ipCliente(r), fmt.Sprintf("%s %s → %d %s", r.Method, ruta, g.estado, strings.TrimSpace(g.cuerpo.String())))
+		s.registrar("ERROR", ipCliente(r), fmt.Sprintf("%s %s → %d %s", r.Method, ruta, g.estado, strings.TrimSpace(g.cuerpo.String())))
+	})
+}
+
+// recuperarPanicos evita que un error inesperado corte el servidor: lo anota con su origen y
+// responde 500.
+func recuperarPanicos(s *Store, siguiente http.Handler) http.Handler {
+	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		defer func() {
+			if p := recover(); p != nil {
+				pila := strings.ReplaceAll(string(debug.Stack()), "\n", " | ")
+				s.registrar("ERROR", ipCliente(r), fmt.Sprintf("falla interna en %s %s: %v · %s", r.Method, codigoEnRuta.ReplaceAllString(r.URL.Path, "${1}…"), p, recortar(pila, 1500)))
+				http.Error(w, "error interno", 500)
+			}
+		}()
+		siguiente.ServeHTTP(w, r)
 	})
 }
 
@@ -120,6 +132,7 @@ type estadoTablet struct {
 	HTTPS            bool    `json:"https"`
 	PuedeGrabar      bool    `json:"puedeGrabar"`
 	MotivoSinGrabar  string  `json:"motivoSinGrabar"`
+	TrabadoSeg       int     `json:"trabadoSeg"` // hace cuánto la tablet está online pero no logra enviar sus notas
 }
 
 // diagnosticoJuez: POST /api/judge-diag/<código> con el estado de la tablet y sus errores.
@@ -165,7 +178,7 @@ func diagnosticoJuez(s *Store, w http.ResponseWriter, r *http.Request) {
 		if i >= 50 {
 			break
 		}
-		s.registrar("TABLET", "Juez "+nombre, fmt.Sprintf("[%s] %s: %s", e.Fecha, e.Tipo, recortar(e.Mensaje, 300)))
+		s.registrar("FALLA", "Tablet de "+nombre, fmt.Sprintf("%s: %s (%s)", e.Tipo, recortar(e.Mensaje, 600), e.Fecha))
 	}
 	w.WriteHeader(204)
 }
@@ -247,23 +260,9 @@ func (s *Store) estadoTablets(datos map[string]json.RawMessage) []tabletInforme 
 func (s *Store) detectarProblemas(datos map[string]json.RawMessage, tablets []tabletInforme, lineas []string) []problema {
 	var p []problema
 	for _, t := range tablets {
-		if t.Retirado {
-			continue
-		}
-		switch {
-		case t.HaceSeg < 0:
-			p = append(p, problema{"Aviso", "La tablet de " + t.Juez + " nunca se conectó.", "Abrí su enlace o QR en la tablet (Configuración / Admin → Jueces)."})
-		case t.HaceSeg > 120:
-			p = append(p, problema{"Grave", fmt.Sprintf("La tablet de %s no responde hace %s.", t.Juez, duracionLegible(t.HaceSeg)), "Revisá que esté encendida, con la página abierta y en el mismo Wi-Fi que esta computadora. Si no vuelve, cargá sus notas desde «Vista Juez»."})
-		}
-		if t.Estado.NotasPendientes > 0 {
-			p = append(p, problema{"Grave", fmt.Sprintf("La tablet de %s tiene %d nota(s) sin llegar a la mesa.", t.Juez, t.Estado.NotasPendientes), "No recargues ni cierres la página en esa tablet. Al volver el Wi-Fi se envían solas."})
-		}
-		if t.Estado.AudiosPendientes > 0 {
-			p = append(p, problema{"Aviso", fmt.Sprintf("La tablet de %s tiene %d parte(s) de audio sin subir.", t.Juez, t.Estado.AudiosPendientes), "Dejá la página abierta con Wi-Fi hasta que se suban."})
-		}
-		if t.HaceSeg >= 0 && !t.Estado.PuedeGrabar && t.Estado.MotivoSinGrabar != "" {
-			p = append(p, problema{"Aviso", "La tablet de " + t.Juez + " no puede grabar audio: " + t.Estado.MotivoSinGrabar, "Prepará la tablet con el asistente (QR del asistente en Admin) y usá los enlaces HTTPS."})
+		// Trabado: la tablet se comunica con la mesa (está conectada) pero sus notas no llegan.
+		if !t.Retirado && t.HaceSeg >= 0 && t.HaceSeg < 90 && t.Estado.NotasPendientes > 0 && t.Estado.TrabadoSeg > 120 {
+			p = append(p, problema{"Grave", fmt.Sprintf("La tablet de %s está conectada pero hace %s que no logra entregar %d nota(s).", t.Juez, duracionLegible(t.Estado.TrabadoSeg), t.Estado.NotasPendientes), "No cierres la página en esa tablet. Cargá esas notas desde «Vista Juez» y descargá el informe para soporte."})
 		}
 	}
 	var criterios []struct {
@@ -272,35 +271,22 @@ func (s *Store) detectarProblemas(datos map[string]json.RawMessage, tablets []ta
 		Weight   float64
 	}
 	json.Unmarshal(datos["criteria"], &criterios)
-	suma := 0.0
 	for _, c := range criterios {
-		suma += c.Weight
 		if c.Max <= c.Min || c.Weight <= 0 {
 			p = append(p, problema{"Grave", "El criterio " + c.Name + " está mal configurado.", "Corregí mínimo, máximo o peso en Configuración / Admin; mientras tanto los jueces no pueden enviar notas."})
 		}
 	}
-	if len(criterios) > 0 && (suma < 99.99 || suma > 100.01) {
-		p = append(p, problema{"Aviso", fmt.Sprintf("Los pesos de los criterios suman %.2f %%.", suma), "En Configuración / Admin tocá «Ajustar a 100 % en proporción»."})
-	}
-	var pendientes int
-	s.db.QueryRow(`SELECT COUNT(*) FROM conflictos WHERE resuelto=''`).Scan(&pendientes)
-	if pendientes > 0 {
-		p = append(p, problema{"Aviso", fmt.Sprintf("Hay %d nota(s) en conflicto sin resolver.", pendientes), "En el Organizador, comparalas y elegí cuál vale."})
-	}
-	if ca == nil {
-		p = append(p, problema{"Aviso", "HTTPS no está disponible: las tablets no pueden grabar audio.", "Revisá el mensaje al abrir DanzApp; puede que el puerto 3443 esté ocupado o la carpeta no permita escribir."})
-	}
-	// Errores recientes del servidor (última hora), agrupados.
+	// Fallas recientes (última hora) del servidor y de las páginas, agrupadas.
 	limite := time.Now().Add(-time.Hour).Format("2006-01-02 15:04:05")
 	conteo := map[string]int{}
 	for _, l := range lineas {
 		partes := strings.SplitN(l, "\t", 4)
-		if len(partes) == 4 && partes[0] >= limite && partes[1] == "ERROR" {
-			conteo[partes[3]]++
+		if len(partes) == 4 && partes[0] >= limite && (partes[1] == "ERROR" || partes[1] == "FALLA") {
+			conteo[partes[2]+": "+recortar(partes[3], 240)]++
 		}
 	}
 	for mensaje, n := range conteo {
-		p = append(p, problema{"Grave", fmt.Sprintf("Error del servidor (%d vez/veces en la última hora): %s", n, mensaje), sugerenciaError(mensaje)})
+		p = append(p, problema{"Grave", fmt.Sprintf("Falla (%d vez/veces en la última hora) · %s", n, mensaje), sugerenciaError(mensaje)})
 	}
 	sort.SliceStable(p, func(i, j int) bool { return p[i].Gravedad == "Grave" && p[j].Gravedad != "Grave" })
 	return p
@@ -312,6 +298,8 @@ func sugerenciaError(mensaje string) string {
 		return "Puede ser falta de espacio o la carpeta en un pendrive de solo lectura. Liberá espacio o copiá DanzApp a una carpeta del disco y volvé a abrirlo."
 	case strings.Contains(mensaje, "audio"):
 		return "Revisá el espacio en disco: los audios se guardan en la carpeta «audios»."
+	case strings.Contains(mensaje, "página"):
+		return "La página tuvo un error inesperado. Recargala en ese dispositivo (las notas guardadas no se pierden) y mandá el informe a soporte."
 	default:
 		return "Mandá este informe a quien te dé soporte."
 	}
@@ -441,6 +429,37 @@ func rutasDiagnostico(s *Store, mux *http.ServeMux) {
 		if err := s.armarInforme(w, lanHost(r.Host)); err != nil {
 			http.Error(w, "no se pudo armar el informe", 500)
 		}
+	})
+	mux.HandleFunc("/api/diagnostico/falla", func(w http.ResponseWriter, r *http.Request) {
+		var pedido struct{ Tipo, Mensaje string }
+		if r.Method != http.MethodPost || json.NewDecoder(http.MaxBytesReader(w, r.Body, 16<<10)).Decode(&pedido) != nil {
+			http.Error(w, "datos inválidos", 400)
+			return
+		}
+		s.registrar("FALLA", "Mesa ("+ipCliente(r)+")", pedido.Tipo+": "+recortar(pedido.Mensaje, 600))
+		w.WriteHeader(204)
+	})
+	mux.HandleFunc("/api/diagnostico/tablets", func(w http.ResponseWriter, r *http.Request) {
+		var raw string
+		s.db.QueryRow("SELECT data FROM event_state WHERE id=1").Scan(&raw)
+		var datos map[string]json.RawMessage
+		json.Unmarshal([]byte(raw), &datos)
+		var jueces []struct{ ID string }
+		json.Unmarshal(datos["judges"], &jueces)
+		lista := map[string]int{}
+		filas, err := s.db.Query(`SELECT judge_id,visto FROM diag_tablets`)
+		if err == nil {
+			for filas.Next() {
+				var id, visto string
+				if filas.Scan(&id, &visto) == nil {
+					if v, err := time.Parse(time.RFC3339, visto); err == nil {
+						lista[id] = int(time.Since(v).Seconds())
+					}
+				}
+			}
+			filas.Close()
+		}
+		responderJSON(w, 200, lista)
 	})
 	mux.HandleFunc("/api/diagnostico/problemas", func(w http.ResponseWriter, r *http.Request) {
 		var raw string

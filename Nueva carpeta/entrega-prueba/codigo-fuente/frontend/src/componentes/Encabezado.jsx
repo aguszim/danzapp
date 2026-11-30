@@ -1,7 +1,27 @@
 // Logo, título del evento y botón de modo día/noche.
 import { useApp } from "../contexto.js";
 export default function Encabezado() {
-  const { evento, inputLogoRef, logoUrl, modoDia, setLogoUrl, setModoDia } = useApp();
+  const {
+    evento,
+    inputLogoRef,
+    logoUrl,
+    modoDia,
+    setLogoUrl,
+    setModoDia,
+    pantallaCompleta,
+    errorPantallaCompleta,
+    setErrorPantallaCompleta,
+  } = useApp();
+  const alternarPantallaCompleta = async () => {
+    try {
+      setErrorPantallaCompleta("");
+      if (document.fullscreenElement) await document.exitFullscreen();
+      else if (document.documentElement.requestFullscreen) await document.documentElement.requestFullscreen();
+      else throw Error("sin soporte");
+    } catch {
+      setErrorPantallaCompleta("Pantalla completa no disponible en este navegador.");
+    }
+  };
   /** Fuente CSS para cada opción del menú de desarrollador. */
   const familiaFuente = (opcion) =>
     opcion === "Manrope"
@@ -82,15 +102,30 @@ export default function Encabezado() {
               )}
             </h1>
           </div>
-          <button
-            type="button"
-            onClick={alternarModoDia}
-            aria-pressed={modoDia}
-            title={modoDia ? "Cambiar a modo noche" : "Cambiar a modo día"}
-            className="ml-auto shrink-0 btn-secondary rounded-full px-4 py-2.5 text-[12px] font-extrabold uppercase tracking-[0.12em]"
-          >
-            {modoDia ? "🌙 Modo noche" : "☀️ Modo día"}
-          </button>
+          <div className="ml-auto flex flex-wrap items-center gap-2">
+            <button
+              type="button"
+              onClick={alternarPantallaCompleta}
+              aria-pressed={pantallaCompleta}
+              className="btn-secondary rounded-full px-4 py-2.5 text-[12px] font-bold min-h-[44px]"
+            >
+              {pantallaCompleta ? "Salir de pantalla completa" : "⛶ Pantalla completa"}
+            </button>
+            <button
+              type="button"
+              onClick={alternarModoDia}
+              aria-pressed={modoDia}
+              title={modoDia ? "Cambiar a modo noche" : "Cambiar a modo día"}
+              className="shrink-0 btn-secondary rounded-full px-4 py-2.5 text-[12px] font-extrabold uppercase tracking-[0.12em]"
+            >
+              {modoDia ? "🌙 Modo noche" : "☀️ Modo día"}
+            </button>
+            {errorPantallaCompleta && (
+              <p role="status" className="w-full text-sm text-[#e9b84f]">
+                {errorPantallaCompleta}
+              </p>
+            )}
+          </div>
         </div>
       </div>
     </div>

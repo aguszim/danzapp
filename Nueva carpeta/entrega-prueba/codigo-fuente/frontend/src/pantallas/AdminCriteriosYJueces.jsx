@@ -1,7 +1,7 @@
 // Configuración / Admin: criterios, jueces con sus enlaces y menú de desarrollador.
 import { MAX_JUECES, generarId } from "../constantes.js";
 import { ajustarPesosA100, problemaCriterio, sumaPesos } from "../puntajes.js";
-import { useCallback, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import { Copy, QrCode, RotateCcw, Trash2, X } from "lucide-react";
 import { useApp } from "../contexto.js";
 import DialogoQrJuez from "../componentes/DialogoQrJuez.jsx";
@@ -149,6 +149,30 @@ export default function AdminCriteriosYJueces() {
         : "";
   const enlaceAsistente = hostLan ? `http://${hostLan}/instalar` : "";
   const [qrAsistente, setQrAsistente] = useState(false);
+  // Conexión de cada tablet: segundos desde la última vez que leyó su planilla (lee cada 2 s).
+  const [conexiones, setConexiones] = useState({});
+  useEffect(() => {
+    const leer = () =>
+      fetch("/api/diagnostico/tablets", { cache: "no-store" })
+        .then((r) => (r.ok ? r.json() : {}))
+        .then(setConexiones)
+        .catch(() => {});
+    leer();
+    const temporizador = setInterval(leer, 5000);
+    return () => clearInterval(temporizador);
+  }, []);
+  const estadoConexion = (juez) => {
+    const segundos = conexiones[juez.id];
+    if (segundos === undefined) return { conectada: false, texto: "Todavía no abrió su planilla" };
+    if (segundos <= 15) return { conectada: true, texto: "Conectada" };
+    const hace =
+      segundos < 120
+        ? `${segundos} s`
+        : segundos < 7200
+          ? `${Math.round(segundos / 60)} min`
+          : `${Math.round(segundos / 3600)} h`;
+    return { conectada: false, texto: `Desconectada · última vez hace ${hace}` };
+  };
   const copiarAlPortapapeles = (u, d = "Enlace copiado") => {
     let campo = document.createElement("textarea");
     campo.value = u;
@@ -289,6 +313,19 @@ export default function AdminCriteriosYJueces() {
                     }
                     className="font-display font-bold text-[16px] bg-transparent outline-none min-w-0 flex-1"
                   />
+                  <span
+                    role="status"
+                    title={estadoConexion(juez).texto}
+                    className="flex items-center gap-1.5 text-[11px] font-bold shrink-0"
+                    style={{ color: estadoConexion(juez).conectada ? "var(--fg-7ed491)" : "#a99c7e" }}
+                  >
+                    <span
+                      aria-hidden="true"
+                      className="inline-block h-2.5 w-2.5 rounded-full"
+                      style={{ background: estadoConexion(juez).conectada ? "#7ed491" : "#6d6350" }}
+                    />
+                    {estadoConexion(juez).texto}
+                  </span>
                   <button
                     aria-label={`${notasDeJuez(juez) ? "Retirar" : "Eliminar"} ${juez.name}`}
                     title={notasDeJuez(juez) ? "Retirar (conserva sus notas)" : "Eliminar"}

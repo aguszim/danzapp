@@ -4,7 +4,6 @@ import { Fragment } from "react";
 import { estiloChip, estiloFiltro } from "../estilosEnLinea.js";
 import { useApp } from "../contexto.js";
 import ConflictosNotas from "../componentes/ConflictosNotas.jsx";
-import EstadoSistema from "../componentes/EstadoSistema.jsx";
 import { claveCategoria, juecesDeRutina, nombreCategoria, pesoPorcentual } from "../puntajes.js";
 import { opcionesDeGrupo } from "../categorias.js";
 import { aCsv, descargarArchivo, filasNotasPorJuez, filasResultados } from "../exportar.js";
@@ -499,7 +498,6 @@ export default function Organizador() {
           </button>
         </div>
       </div>
-      <EstadoSistema />
       <ConflictosNotas />
       <div className="rounded-[20px] border border-[var(--line)] bg-[var(--card)] p-4 flex flex-wrap items-center justify-between gap-3">
         <p className="text-[14px]">

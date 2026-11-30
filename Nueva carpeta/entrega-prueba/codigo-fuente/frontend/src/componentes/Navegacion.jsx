@@ -4,7 +4,7 @@ export default function Navegacion() {
   const { pantalla, setPantalla } = useApp();
   return (
     <nav className="sticky top-[var(--safe-area-inset-top)] z-50 bg-[#080705]/95 backdrop-blur border-b border-[var(--line)]">
-      <div className="mx-auto max-w-[1440px] px-5 lg:px-7 flex gap-6 sm:gap-8 overflow-x-auto no-scrollbar">
+      <div className="w-full px-4 flex gap-6 sm:gap-8 overflow-x-auto no-scrollbar">
         {[
           ["admin", "Configuración / Admin"],
           ["rutinas", "Rutinas"],

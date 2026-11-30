@@ -90,6 +90,7 @@ func handler(s *Store) http.Handler {
 	rutasAcceso(s, mux)
 	rutasConflictos(s, mux)
 	rutasDiagnostico(s, mux)
+	rutasVerificar(s, mux)
 	mux.HandleFunc("/api/dev-login", ingresoDesarrollador(s.dir))
 	mux.HandleFunc("/juez/", func(w http.ResponseWriter, r *http.Request) {
 		if r.Method != "GET" {
@@ -215,7 +216,7 @@ func handler(s *Store) http.Handler {
 	})
 	sub, _ := fs.Sub(webFiles, "web")
 	mux.Handle("/", http.FileServer(http.FS(sub)))
-	return registroRespuestas(s, http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+	return recuperarPanicos(s, registroRespuestas(s, http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		if r.Method != http.MethodGet && r.Method != http.MethodHead {
 			if origin := r.Header.Get("Origin"); origin != "" {
 				u, err := url.Parse(origin)
@@ -229,7 +230,7 @@ func handler(s *Store) http.Handler {
 		w.Header().Set("Referrer-Policy", "no-referrer")
 		// Las tablets de los jueces solo acceden a su planilla, a su API y a los archivos estáticos (JS, CSS, fuentes).
 		judgePath := strings.HasPrefix(r.URL.Path, "/juez/") || strings.HasPrefix(r.URL.Path, "/api/judge/") ||
-			strings.HasPrefix(r.URL.Path, "/api/judge-audio/") || strings.HasPrefix(r.URL.Path, "/api/judge-diag/") || strings.HasPrefix(r.URL.Path, "/assets/") ||
+			strings.HasPrefix(r.URL.Path, "/api/judge-audio/") || strings.HasPrefix(r.URL.Path, "/api/judge-diag/") || r.URL.Path == "/sw.js" || strings.HasPrefix(r.URL.Path, "/assets/") ||
 			esRutaPublica(r.URL.Path)
 		// La mesa: libre en esta computadora; desde otro dispositivo, con PIN (ver acceso.go).
 		if !judgePath && !s.accesoMesa(r) {
@@ -241,7 +242,7 @@ func handler(s *Store) http.Handler {
 			return
 		}
 		mux.ServeHTTP(w, r)
-	}))
+	})))
 }
 func main() {
 	if runtime.GOOS == "linux" && os.Getenv("DANZAPP_TERMINAL") != "1" && !isatty.IsTerminal(os.Stdin.Fd()) {

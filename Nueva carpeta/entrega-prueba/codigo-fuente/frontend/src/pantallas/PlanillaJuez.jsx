@@ -4,7 +4,7 @@ import { ChevronLeft, ChevronRight, Lock, Mic, Pause, Play, Search, Square, Volu
 import { useEffect, useRef, useState } from "react";
 import { escucharSubidas } from "../subidaAudio.js";
 import { formatearDuracion, motivoSinGrabacion } from "../hooks/useGrabacion.js";
-import { iniciarDiagnostico, marcarConexion, registrarProblema } from "../diagnostico.js";
+import { iniciarDiagnostico, marcarConexion } from "../diagnostico.js";
 import { useApp } from "../contexto.js";
 import { enviarNotaJuez, guardarBorrador, superponerPendientes, leerPendientes } from "../envioNotas.js";
 import { pesoPorcentual, totalSobre100 } from "../puntajes.js";
@@ -36,9 +36,6 @@ export default function PlanillaJuez() {
     setNotasEnCurso,
     revisarTodo,
     setRevisarTodo,
-    pantallaCompleta,
-    errorPantallaCompleta,
-    setErrorPantallaCompleta,
     mostrarAviso,
     sincronizacion,
     grabacion,
@@ -85,30 +82,23 @@ export default function PlanillaJuez() {
   }, [rutinaActual?.id]);
   // Diagnóstico (solo tablet): estado y errores para el informe de la mesa.
   const estadoDiagnosticoRef = useRef({});
+  const trabadoDesdeRef = useRef(null);
   estadoDiagnosticoRef.current = {
     notasPendientes: notasPendientes.pendientes.length,
     audiosPendientes: partesPendientes,
     puedeGrabar: !motivoSinGrabacion(),
     motivoSinGrabar: motivoSinGrabacion(),
+    trabadoSeg: trabadoDesdeRef.current ? Math.round((Date.now() - trabadoDesdeRef.current) / 1000) : 0,
   };
   useEffect(() => iniciarDiagnostico(codigoJuez, () => estadoDiagnosticoRef.current), []);
+  // Notas trabadas: la tablet tiene conexión con la mesa pero sus notas pendientes no llegan.
   useEffect(() => {
-    if (codigoJuez) marcarConexion(!sincronizacion.errorCarga);
-    if (codigoJuez && sincronizacion.errorCarga) registrarProblema("conexión", sincronizacion.errorCarga);
-  }, [sincronizacion.errorCarga]);
-  useEffect(() => {
-    if (codigoJuez) registrarProblema("envío de nota", errorEnvio);
-  }, [errorEnvio]);
-  useEffect(() => {
-    if (codigoJuez) registrarProblema("grabación", errorGrabacion);
-  }, [errorGrabacion]);
-  useEffect(() => {
-    if (codigoJuez && erroresAudio.length) registrarProblema("subida de audio", erroresAudio.at(-1).texto);
-  }, [erroresAudio.length]);
-  useEffect(() => {
-    if (codigoJuez && notasPendientes.problemas.length)
-      registrarProblema("nota guardada sin conexión", notasPendientes.problemas.at(-1).motivo);
-  }, [notasPendientes.problemas.length]);
+    if (!codigoJuez) return;
+    marcarConexion(!sincronizacion.errorCarga);
+    const trabada = notasPendientes.pendientes.length > 0 && !sincronizacion.errorCarga;
+    if (!trabada) trabadoDesdeRef.current = null;
+    else if (!trabadoDesdeRef.current) trabadoDesdeRef.current = Date.now();
+  });
   // Rutina en escena: si el juez no está en medio de una calificación, la planilla va sola a esa
   // rutina; si está calificando otra, se le avisa sin interrumpir.
   const enEscenaId = evento.enEscena?.id || null;
@@ -169,17 +159,6 @@ export default function PlanillaJuez() {
   const rutinasCalificadasPorJuez = juezActual
     ? rutinasOrdenadas.filter((rutina) => puntajes[juezActual.id]?.[rutina.id]).length
     : 0;
-  const alternarPantallaCompleta = async () => {
-    try {
-      setErrorPantallaCompleta("");
-      if (document.fullscreenElement) await document.exitFullscreen();
-      else if (document.documentElement.requestFullscreen) await document.documentElement.requestFullscreen();
-      else throw Error("sin soporte");
-    } catch {
-      setErrorPantallaCompleta("Pantalla completa no disponible en este navegador.");
-    }
-  };
-
   /** Envía las notas de la rutina actual y pasa a la siguiente. */
   const enviarPuntaje = async () => {
     const { enviandoRef } = sincronizacion;
@@ -294,25 +273,12 @@ export default function PlanillaJuez() {
   };
   return (
     <div className="w-full">
-      <div className="mx-auto max-w-[900px] flex flex-wrap items-center justify-between gap-3">
+      <div className="w-full flex flex-wrap items-center justify-between gap-3">
         <span className="text-[11px] font-extrabold tracking-[0.14em] uppercase text-[#e9b84f]">
           Planilla del juez
         </span>
-        <button
-          type="button"
-          onClick={alternarPantallaCompleta}
-          aria-pressed={pantallaCompleta}
-          className="btn-secondary rounded-full px-4 py-3 text-[13px] font-bold min-h-[44px]"
-        >
-          {pantallaCompleta ? "Salir de pantalla completa" : "⛶ Pantalla completa"}
-        </button>
-        {errorPantallaCompleta && (
-          <p role="status" className="w-full text-sm text-[#e9b84f]">
-            {errorPantallaCompleta}
-          </p>
-        )}
       </div>
-      <div className="mx-auto max-w-[900px] mt-4 w-full">
+      <div className="mt-4 w-full">
         <div className="w-full">
           <label className="text-[11px] font-extrabold uppercase tracking-[0.14em] text-[var(--muted)]">
             Soy el Juez:

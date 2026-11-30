@@ -21,11 +21,11 @@ DURANTE LA COMPETENCIA
 - En el Organizador, «A escena» envía la rutina que está bailando a las tablets de los jueces. Si un juez está calificando otra, le aparece un aviso.
 - Si una tablet falla, la mesa puede cargar la nota en «Vista Juez». Mientras tanto, la tablet de ese juez muestra un aviso y no puede enviar esa rutina.
 - Si una tablet manda tarde una nota distinta de la que cargó la mesa, el Organizador muestra «Notas en conflicto» para comparar y elegir.
-- Las tablets pueden seguir calificando sin Wi-Fi: las notas se guardan en la tablet y se envían solas al volver la conexión (no recargues la página mientras tanto).
+- Las tablets pueden seguir calificando sin Wi-Fi: las notas se guardan en la tablet y se envían solas al volver la conexión Con los enlaces HTTPS, la planilla abre aunque se recargue sin Wi-Fi.
 
 Para cargar participantes desde Excel: Rutinas → «Descargar plantilla», completala y «Importar planilla».
 
 La versión es de prueba: antes de un evento, verificá el flujo con todas las tablets y hacé una copia de la carpeta con el programa cerrado (incluye la base, los audios y el certificado). No se ha probado en una tablet física ni en Windows. danzapp-respaldo-antes-del-cambio.db contiene una copia de seguridad tomada antes de una actualización anterior. El código fuente está en codigo-fuente.
 
 PROBLEMAS
-En el Organizador aparece «Problemas detectados» con qué hacer en cada caso. «Informe de diagnóstico» descarga un ZIP para mandar a quien te dé soporte; no incluye notas, códigos de jueces ni contraseñas. El registro completo está en diagnostico.log de esta carpeta.
+Antes del evento, en el Organizador tocá «Verificar todo»: revisa base, disco, audios, HTTPS, red, criterios y tablets, y dice qué hacer con cada ✗. Durante el evento solo se avisan fallas reales (errores, cuelgues, notas trabadas). En Configuración / Admin, cada juez muestra si su tablet está conectada. «Informe de diagnóstico» descarga un ZIP para mandar a quien te dé soporte; no incluye notas, códigos de jueces ni contraseñas. El registro completo está en diagnostico.log de esta carpeta.

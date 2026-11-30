@@ -27,3 +27,7 @@ node_modules/
 
 # Respaldos comprimidos (pueden incluir bases de datos).
 *.zip
+
+# Binarios externos pesados (se descargan aparte).
+**/ffmpeg
+**/ffmpeg.exe

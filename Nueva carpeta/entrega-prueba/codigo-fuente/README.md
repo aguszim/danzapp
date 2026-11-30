@@ -1,7 +1,6 @@
 # DanzApp — código fuente
 
-Un solo ejecutable: un servidor Go que guarda el evento en SQLite y sirve la página web, que va incluida
-dentro del programa.
+Un servidor Go guarda el evento en SQLite y sirve la página web incluida en el ejecutable. Para exportar audios a MP3 necesita FFmpeg junto al ejecutable (o disponible en PATH).
 
 ```
 codigo-fuente/
@@ -103,3 +102,7 @@ Sin ese archivo, el menú de desarrollador queda desactivado.
 `danzapp.db*` (datos del evento), `audios/`, `danzapp-ca.key` y `danzapp-ca.crt` (certificado
 HTTPS propio de cada computadora), `desarrollador.json`, los ejecutables y `node_modules/`.
 Ver `.gitignore`.
+
+## Exportación de audios MP3
+
+El ZIP convierte las grabaciones a MP3 de 96 kbit/s; los originales se conservan. La distribución de Linux x86-64 incluye `ffmpeg` junto a `danzapp-linux`: mantené ambos archivos juntos. Para Windows colocá `ffmpeg.exe` compatible junto a `DanzApp.exe`, o instalá FFmpeg con codificador libmp3lame en PATH. Si falta o falla la conversión, la descarga informa el error y no entrega un ZIP parcial. El FFmpeg incluido proviene de @ffmpeg-installer/linux-x64 4.1.0, distribuido bajo GPLv3.

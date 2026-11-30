@@ -128,6 +128,12 @@ export function useSincronizacion({ codigoJuez, estado, aplicar }) {
         }
         const version = codigoJuez ? null : Number(respuesta.headers.get("X-Event-Version"));
         const datos = await respuesta.json();
+        // En la tablet se guarda el último estado para poder abrir la planilla sin Wi-Fi.
+        if (codigoJuez && datos) {
+          try {
+            localStorage.setItem(`danzapp_estado_${codigoJuez}`, JSON.stringify(datos));
+          } catch {}
+        }
         if (!activo || guardadosPendientesRef.current || enviandoRef.current) return;
         const hayNovedades =
           codigoJuez || version !== versionServidorRef.current || !ultimoEstadoServidorRef.current;
@@ -140,6 +146,18 @@ export function useSincronizacion({ codigoJuez, estado, aplicar }) {
         setErrorCarga("");
         setDatosListos(true);
       } catch (error) {
+        // Tablet sin conexión al abrir: usar el último estado guardado para poder seguir calificando.
+        if (activo && codigoJuez && !ultimoEstadoServidorRef.current && error instanceof TypeError) {
+          try {
+            const guardado = JSON.parse(localStorage.getItem(`danzapp_estado_${codigoJuez}`));
+            if (guardado) {
+              ultimoEstadoServidorRef.current = serializarEstado(guardado);
+              baseLocalRef.current = ultimoEstadoServidorRef.current;
+              aplicarRef.current(guardado);
+              setDatosListos(true);
+            }
+          } catch {}
+        }
         if (activo)
           setErrorCarga(
             // TypeError = no hubo respuesta (red caída o servidor cerrado).

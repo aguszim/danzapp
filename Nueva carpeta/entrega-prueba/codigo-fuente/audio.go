@@ -15,8 +15,10 @@ import (
 	"io"
 	"net/http"
 	"os"
+	"os/exec"
 	"path/filepath"
 	"regexp"
+	"runtime"
 	"sort"
 	"strconv"
 	"strings"
@@ -277,6 +279,33 @@ func nombreArchivo(texto string) string {
 	return texto
 }
 
+// convertirAudioMP3 conserva el original y convierte la grabación para exportarla.
+func convertirAudioMP3(origen string, destino io.Writer) error {
+	nombre := "ffmpeg"
+	if runtime.GOOS == "windows" {
+		nombre += ".exe"
+	}
+	exe, err := os.Executable()
+	if err != nil {
+		return err
+	}
+	conversor := filepath.Join(filepath.Dir(exe), nombre)
+	if _, err := os.Stat(conversor); err != nil {
+		conversor, err = exec.LookPath(nombre)
+		if err != nil {
+			return fmt.Errorf("falta %s junto a DanzApp o en PATH", nombre)
+		}
+	}
+	cmd := exec.Command(conversor, "-nostdin", "-hide_banner", "-loglevel", "error", "-i", origen, "-vn", "-codec:a", "libmp3lame", "-b:a", "96k", "-f", "mp3", "pipe:1")
+	cmd.Stdout = destino
+	var detalle strings.Builder
+	cmd.Stderr = &detalle
+	if err := cmd.Run(); err != nil {
+		return fmt.Errorf("no se pudo convertir el audio: %w: %s", err, detalle.String())
+	}
+	return nil
+}
+
 // zipAudios arma el ZIP: audios/<Academia>/<N.º>_<Competidor - Coreografía>/Juez_<Nombre>.<ext>
 func zipAudios(s *Store, w io.Writer) error {
 	var raw string
@@ -330,18 +359,13 @@ func zipAudios(s *Store, w io.Writer) error {
 		if !a.Complete {
 			juez += " (incompleto)"
 		}
-		nombre := fmt.Sprintf("audios/%s/%s/%s%s", nombreArchivo(academia), carpeta, nombreArchivo(juez), extensionAudio(a.Mime))
-		archivo, err := os.Open(s.rutaAudio(a.RoutineID, a.JudgeID, a.Mime))
-		if err != nil {
-			continue
-		}
+		nombre := fmt.Sprintf("audios/%s/%s/%s.mp3", nombreArchivo(academia), carpeta, nombreArchivo(juez))
 		destino, err := z.CreateHeader(&zip.FileHeader{Name: nombre, Method: zip.Store, Modified: time.Now()})
-		if err == nil {
-			_, err = io.Copy(destino, archivo)
-		}
-		archivo.Close()
 		if err != nil {
 			return err
+		}
+		if err := convertirAudioMP3(s.rutaAudio(a.RoutineID, a.JudgeID, a.Mime), destino); err != nil {
+			return fmt.Errorf("%s: %w", nombre, err)
 		}
 	}
 	return z.Close()
@@ -385,10 +409,24 @@ func rutasAudioMesa(s *Store, mux *http.ServeMux) {
 		http.ServeContent(w, r, "", time.Time{}, archivo)
 	})
 	mux.HandleFunc("/api/export/audios.zip", func(w http.ResponseWriter, r *http.Request) {
+		temporal, err := os.CreateTemp("", "danzapp-audios-*.zip")
+		if err != nil {
+			http.Error(w, "No se pudo preparar el ZIP", http.StatusInternalServerError)
+			return
+		}
+		defer os.Remove(temporal.Name())
+		defer temporal.Close()
+		if err := zipAudios(s, temporal); err != nil {
+			s.registrar("ERROR", ipCliente(r), "Exportación de audios: "+err.Error())
+			http.Error(w, "No se pudieron convertir los audios a MP3. Revisá que FFmpeg esté disponible y que las grabaciones sean válidas.", http.StatusInternalServerError)
+			return
+		}
+		if _, err := temporal.Seek(0, io.SeekStart); err != nil {
+			http.Error(w, "No se pudo leer el ZIP", http.StatusInternalServerError)
+			return
+		}
 		w.Header().Set("Content-Type", "application/zip")
 		w.Header().Set("Content-Disposition", `attachment; filename="DanzApp audios.zip"`)
-		if err := zipAudios(s, w); err != nil {
-			http.Error(w, "no se pudo armar el ZIP", 500)
-		}
+		http.ServeContent(w, r, "DanzApp audios.zip", time.Time{}, temporal)
 	})
 }

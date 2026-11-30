@@ -10,7 +10,7 @@ Para grabar audio, el navegador exige una conexión segura. La primera vez que s
   2. Seguí los pasos para instalar el certificado y probá el micrófono.
   3. Activá «Enlaces seguros (HTTPS)» y usá los enlaces o QR de cada juez.
 El certificado se reutiliza en otros eventos con esta misma carpeta. danzapp-ca.key es privado: no lo compartas ni lo subas a Internet (solo sirve para direcciones de redes locales). Si lo borrás, se crea uno nuevo y hay que volver a instalarlo en las tablets.
-Los audios se guardan en la carpeta «audios». En el Organizador se escuchan en el detalle de cada rutina y se descargan todos con «Audios (ZIP)».
+Los audios se guardan en la carpeta «audios». En el Organizador se escuchan en el detalle de cada rutina. «Audios MP3 (ZIP)» los convierte a MP3 (listos para mandar por WhatsApp) en esta misma computadora, sin programas extra, y los descarga ordenados por academia, rutina y juez.
 
 Las notas se guardan en danzapp.db de esta carpeta y aparecen en el organizador. El enlace permite acceder a la planilla de ese juez: compartilo solo con él.
 

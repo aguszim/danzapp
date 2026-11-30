@@ -1,13 +1,14 @@
 // Organizador: tabla en vivo, filtros, podio y cierre de categorías.
 import Dialogo from "../componentes/Dialogo.jsx";
 import { Download, Eye, Trophy, Megaphone, X } from "lucide-react";
-import { Fragment } from "react";
+import { Fragment, useState } from "react";
 import { estiloChip, estiloFiltro } from "../estilosEnLinea.js";
 import { useApp } from "../contexto.js";
 import ConflictosNotas from "../componentes/ConflictosNotas.jsx";
 import { claveCategoria, juecesDeRutina, nombreCategoria, pesoPorcentual } from "../puntajes.js";
 import { opcionesDeGrupo } from "../categorias.js";
 import { aCsv, descargarArchivo, filasNotasPorJuez, filasResultados } from "../exportar.js";
+import { zipAudiosMp3 } from "../audioMp3.js";
 import { formatearDuracion } from "../hooks/useGrabacion.js";
 export default function Organizador() {
   const {
@@ -251,6 +252,34 @@ export default function Organizador() {
     );
     mostrarAviso("Notas por juez descargadas: se abren con Excel");
   };
+  // Audios a MP3: se convierten en este navegador (sin FFmpeg) y se descargan en un ZIP.
+  const [progresoAudios, setProgresoAudios] = useState(null); // { hechos, total } mientras convierte
+  const descargarAudiosMp3 = async () => {
+    setProgresoAudios({ hechos: 0, total: audios.length });
+    try {
+      const { zip, originales } = await zipAudiosMp3({
+        audios,
+        rutinas,
+        jueces,
+        alAvanzar: (hechos, total) => setProgresoAudios({ hechos, total }),
+      });
+      descargarArchivo(
+        `${(evento.name || "DanzApp").replace(/[\\/:*?"<>|]+/g, "")} - audios.zip`,
+        zip,
+        "application/zip",
+      );
+      mostrarAviso(
+        originales.length
+          ? `Audios descargados; ${originales.length} quedaron en formato original (ver LEEME del ZIP)`
+          : "Audios descargados en MP3",
+      );
+    } catch {
+      mostrarAviso("No se pudieron convertir los audios: descargando los originales");
+      location.href = "/api/export/audios.zip";
+    } finally {
+      setProgresoAudios(null);
+    }
+  };
   const avisoFueraDeOrden =
     primeraSaltada && siguienteCalificada
       ? `⚠ Calificación fuera de orden: la rutina ${primeraSaltada.order} sigue sin calificar y ya se calificó la ${siguienteCalificada.order}. Revisar orden.`
@@ -491,14 +520,17 @@ export default function Organizador() {
             <Download size={16} />
             {" Notas por juez (Excel)"}
           </button>
-          <a
-            href="/api/export/audios.zip"
-            download
-            className="rounded-full btn-secondary px-5 py-3 font-bold text-[13px] flex items-center gap-2"
+          <button
+            onClick={descargarAudiosMp3}
+            disabled={!audios.length || progresoAudios !== null}
+            title="Convierte las devoluciones a MP3 (para WhatsApp) y las descarga en un ZIP"
+            className="rounded-full btn-secondary px-5 py-3 font-bold text-[13px] flex items-center gap-2 disabled:opacity-60"
           >
             <Download size={16} />
-            {` Audios (ZIP${audios.length ? `, ${audios.length}` : ""})`}
-          </a>
+            {progresoAudios
+              ? ` Convirtiendo ${progresoAudios.hechos} de ${progresoAudios.total}…`
+              : ` Audios MP3 (ZIP${audios.length ? `, ${audios.length}` : ""})`}
+          </button>
           <button
             onClick={descargarCopia}
             title="Copia completa de los datos en formato JSON"

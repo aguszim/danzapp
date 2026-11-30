@@ -1,4 +1,5 @@
 // Estado actualizado del servidor y acceso al informe descargable.
+import Dialogo from "./Dialogo.jsx";
 import { useEffect, useState } from "react";
 import { FileWarning, Stethoscope, X } from "lucide-react";
 
@@ -45,15 +46,6 @@ export default function EstadoSistema() {
     };
   }, [abierto]);
 
-  useEffect(() => {
-    if (!abierto) return;
-    const cerrar = (e) => {
-      if (e.key === "Escape") setAbierto(false);
-    };
-    document.addEventListener("keydown", cerrar);
-    return () => document.removeEventListener("keydown", cerrar);
-  }, [abierto]);
-
   const graves = problemas.filter((p) => p.gravedad === "Grave").length;
   const resumen = !cargado
     ? "Consultando el sistema…"
@@ -64,11 +56,11 @@ export default function EstadoSistema() {
         : "Sistema sin problemas detectados";
   return (
     <section
-      className={`mb-4 rounded-[20px] border p-4 ${graves ? "border-[#e07a5f] bg-[#171410]" : "border-[var(--line)] bg-[var(--card)]"}`}
+      className={`mb-4 rounded-[20px] border p-4 ${graves ? "border-peligro bg-panel" : "border-[var(--line)] bg-[var(--card)]"}`}
     >
       <div className="flex flex-wrap items-center justify-between gap-3">
         <p className="flex items-center gap-2 text-[14px] font-bold" role="status">
-          <Stethoscope size={18} className={graves ? "text-[#e07a5f]" : "text-[#e9b84f]"} /> {resumen}
+          <Stethoscope size={18} className={graves ? "text-peligro" : "text-oro"} /> {resumen}
         </p>
         <div className="flex flex-wrap gap-2">
           <button
@@ -88,18 +80,13 @@ export default function EstadoSistema() {
         </div>
       </div>
       {verificacion && (
-        <div
+        <Dialogo
+          onCerrar={() => setVerificacion(null)}
+          cerrarAlTocarFondo
+          aria-labelledby="titulo-verificacion"
           className="fixed inset-0 z-[100] flex items-center justify-center bg-black/80 p-3"
-          onClick={(e) => {
-            if (e.target === e.currentTarget) setVerificacion(null);
-          }}
         >
-          <div
-            role="dialog"
-            aria-modal="true"
-            aria-labelledby="titulo-verificacion"
-            className="w-full max-w-2xl max-h-[90vh] overflow-y-auto rounded-[24px] border border-[var(--line)] bg-[var(--card)] p-5 shadow-2xl"
-          >
+          <div className="w-full max-w-2xl max-h-[90vh] overflow-y-auto rounded-[24px] border border-[var(--line)] bg-[var(--card)] p-5 shadow-2xl">
             <div className="flex items-center justify-between gap-3">
               <h2 id="titulo-verificacion" className="font-display text-xl font-bold">
                 Verificación antes del evento
@@ -124,14 +111,17 @@ export default function EstadoSistema() {
                   {verificacion.map((c) => (
                     <li
                       key={c.nombre}
-                      className="rounded-[14px] bg-[#0e0c09] border border-[var(--line)] px-4 py-3 text-[13px]"
+                      className="rounded-[14px] bg-tarjeta border border-[var(--line)] px-4 py-3 text-[13px]"
                     >
-                      <p className="font-bold" style={{ color: c.ok ? "var(--fg-7ed491)" : "#e07a5f" }}>
+                      <p
+                        className="font-bold"
+                        style={{ color: c.ok ? "rgb(var(--fg-exito))" : "rgb(var(--fg-peligro))" }}
+                      >
                         {c.ok ? "✓ " : "✗ "}
                         {c.nombre}
                       </p>
-                      <p className="text-[#d8cdae] mt-1">{c.detalle}</p>
-                      {!c.ok && c.hacer && <p className="text-[#e9b84f] mt-1">Qué hacer: {c.hacer}</p>}
+                      <p className="text-tinta-2 mt-1">{c.detalle}</p>
+                      {!c.ok && c.hacer && <p className="text-oro mt-1">Qué hacer: {c.hacer}</p>}
                     </li>
                   ))}
                 </ul>
@@ -145,21 +135,16 @@ export default function EstadoSistema() {
               </>
             )}
           </div>
-        </div>
+        </Dialogo>
       )}
       {abierto && (
-        <div
+        <Dialogo
+          onCerrar={() => setAbierto(false)}
+          cerrarAlTocarFondo
+          aria-labelledby="titulo-diagnostico"
           className="fixed inset-0 z-[100] flex items-center justify-center bg-black/80 p-3"
-          onClick={(e) => {
-            if (e.target === e.currentTarget) setAbierto(false);
-          }}
         >
-          <div
-            role="dialog"
-            aria-modal="true"
-            aria-labelledby="titulo-diagnostico"
-            className="w-full max-w-2xl max-h-[90vh] overflow-y-auto rounded-[24px] border border-[var(--line)] bg-[var(--card)] p-5 shadow-2xl"
-          >
+          <div className="w-full max-w-2xl max-h-[90vh] overflow-y-auto rounded-[24px] border border-[var(--line)] bg-[var(--card)] p-5 shadow-2xl">
             <div className="flex items-center justify-between gap-3">
               <h2 id="titulo-diagnostico" className="font-display text-xl font-bold">
                 Diagnóstico en vivo
@@ -179,15 +164,13 @@ export default function EstadoSistema() {
                 {problemas.map((p, i) => (
                   <li
                     key={`${p.que}-${i}`}
-                    className="rounded-[14px] bg-[#0e0c09] border border-[var(--line)] px-4 py-3 text-[13px]"
+                    className="rounded-[14px] bg-tarjeta border border-[var(--line)] px-4 py-3 text-[13px]"
                   >
-                    <p
-                      className={`font-bold ${p.gravedad === "Grave" ? "text-[#e07a5f]" : "text-[#e9b84f]"}`}
-                    >
+                    <p className={`font-bold ${p.gravedad === "Grave" ? "text-peligro" : "text-oro"}`}>
                       {p.gravedad === "Grave" ? "● " : "○ "}
                       {p.que}
                     </p>
-                    <p className="text-[#d8cdae] mt-1">{p.hacer}</p>
+                    <p className="text-tinta-2 mt-1">{p.hacer}</p>
                   </li>
                 ))}
               </ol>
@@ -200,7 +183,7 @@ export default function EstadoSistema() {
               <FileWarning size={16} /> Descargar informe
             </a>
           </div>
-        </div>
+        </Dialogo>
       )}
     </section>
   );

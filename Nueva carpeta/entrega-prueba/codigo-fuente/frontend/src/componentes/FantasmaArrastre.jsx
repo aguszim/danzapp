@@ -14,9 +14,9 @@ export default function FantasmaArrastre() {
         pointerEvents: "none",
         opacity: 0.9,
         zIndex: 80,
-        background: "var(--bg-171410)",
-        color: "var(--fg-ddd2b8)",
-        border: "1px solid var(--bd-e9b84f)",
+        background: "rgb(var(--bg-panel))",
+        color: "rgb(var(--fg-tinta))",
+        border: "1px solid rgb(var(--bd-oro))",
         borderRadius: 16,
         padding: "12px 16px",
         boxShadow: "0 16px 40px rgba(0,0,0,0.45)",
@@ -34,7 +34,7 @@ export default function FantasmaArrastre() {
       <p
         style={{
           fontSize: 12,
-          color: "var(--fg-a99c7e)",
+          color: "rgb(var(--fg-tenue))",
           marginTop: 2,
         }}
       >

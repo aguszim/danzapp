@@ -1,3 +1,5 @@
+import { X } from "lucide-react";
+import Dialogo from "./Dialogo.jsx";
 import { CATEGORIAS_INICIALES, CRITERIOS_INICIALES, JUECES_INICIALES } from "../constantes.js";
 // Confirmación antes de empezar una competencia nueva.
 import { useApp } from "../contexto.js";
@@ -75,15 +77,20 @@ export default function DialogoNuevaCompetencia() {
     mostrarAviso("Competencia nueva creada con base limpia");
   };
   return (
-    <div className="fixed inset-0 z-50 flex items-end sm:items-center justify-center bg-black/60 p-4 backdrop-blur-sm">
-      <div className="w-full max-w-md rounded-[24px] bg-[#0e0c09] p-7 shadow-2xl border border-[var(--line)]">
+    <Dialogo
+      onCerrar={() => setConfirmarNuevaCompetencia(false)}
+      aria-label="¿Nueva competencia?"
+      className="fixed inset-0 z-50 flex items-end sm:items-center justify-center bg-black/60 p-4 backdrop-blur-sm"
+    >
+      <div className="w-full max-w-md max-h-[92vh] overflow-y-auto rounded-[24px] bg-tarjeta p-7 shadow-2xl border border-[var(--line)]">
         <div className="flex justify-between items-start">
           <h2 className="font-display text-[24px] font-black tracking-tight">¿Nueva competencia?</h2>
           <button
             onClick={() => setConfirmarNuevaCompetencia(false)}
+            aria-label="Cerrar"
             className="p-2 rounded-full btn-secondary"
           >
-            <formEdicion size={16} />
+            <X size={16} />
           </button>
         </div>
         <p className="text-[13px] text-[var(--muted)] mt-3 leading-[1.5]">
@@ -105,6 +112,6 @@ export default function DialogoNuevaCompetencia() {
           </button>
         </div>
       </div>
-    </div>
+    </Dialogo>
   );
 }

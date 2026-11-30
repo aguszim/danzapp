@@ -87,6 +87,7 @@ export default function App() {
 
   // --- Avisos y confirmaciones ---
   const [aviso, setAviso] = useState("");
+  const temporizadorAvisoRef = useRef(null);
   const [confirmarNuevaCompetencia, setConfirmarNuevaCompetencia] = useState(false);
   const [confirmacionEliminar, setConfirmacionEliminar] = useState(null); // { name, onConfirm }
 
@@ -279,7 +280,9 @@ export default function App() {
   // --- Acciones compartidas ---
   const mostrarAviso = (texto) => {
     setAviso(texto);
-    setTimeout(() => setAviso(""), 2800);
+    clearTimeout(temporizadorAvisoRef.current);
+    // Los textos largos duran más, para llegar a leerlos.
+    temporizadorAvisoRef.current = setTimeout(() => setAviso(""), Math.max(2800, texto.length * 80));
   };
   const pedirConfirmacion = (nombre, alConfirmar) =>
     setConfirmacionEliminar({ name: nombre, onConfirm: alConfirmar });
@@ -530,7 +533,7 @@ export default function App() {
 
   if (codigoJuez && !datosListos) {
     return (
-      <div style={{ padding: "2rem", color: "white" }} role="alert">
+      <div style={{ padding: "2rem", color: "rgb(var(--fg-tinta))" }} role="alert">
         {errorCarga || "Conectando con el servidor…"}
       </div>
     );
@@ -707,7 +710,7 @@ export default function App() {
         {(errorGuardado || (datosListos && errorCarga)) && (
           <p
             role="alert"
-            className="sticky top-0 z-[60] bg-[#5a1f14] text-[#ffd9cf] px-5 py-3 text-[13px] font-bold text-center"
+            className="sticky top-0 z-[60] bg-peligro-fondo text-peligro-sobre px-5 py-3 text-[13px] font-bold text-center"
           >
             {errorGuardado || errorCarga}
           </p>
@@ -726,7 +729,7 @@ export default function App() {
         {confirmarNuevaCompetencia && <DialogoNuevaCompetencia />}
         {confirmacionEliminar && <DialogoEliminar />}
         {arrastre.fantasmaArrastre && <FantasmaArrastre />}
-        {aviso && <Aviso />}
+        <Aviso />
       </div>
     </AppContext.Provider>
   );

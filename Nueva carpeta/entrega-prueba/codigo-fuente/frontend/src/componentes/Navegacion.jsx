@@ -3,7 +3,7 @@ import { useApp } from "../contexto.js";
 export default function Navegacion() {
   const { pantalla, setPantalla } = useApp();
   return (
-    <nav className="sticky top-[var(--safe-area-inset-top)] z-50 bg-[#080705]/95 backdrop-blur border-b border-[var(--line)]">
+    <nav className="sticky top-[var(--safe-area-inset-top)] z-50 bg-fondo/95 backdrop-blur border-b border-[var(--line)]">
       <div className="w-full px-4 flex gap-6 sm:gap-8 overflow-x-auto no-scrollbar">
         {[
           ["admin", "Configuración / Admin"],
@@ -17,13 +17,11 @@ export default function Navegacion() {
           return (
             <button
               onClick={() => setPantalla(id)}
-              className={`relative whitespace-nowrap py-4 text-[11px] sm:text-[12px] font-extrabold uppercase tracking-[0.14em] transition-colors ${activa ? "text-[#e9b84f]" : "text-[var(--muted)] hover:text-[var(--ink)]"}`}
+              className={`relative whitespace-nowrap py-4 text-[11px] sm:text-[12px] font-extrabold uppercase tracking-[0.14em] transition-colors ${activa ? "text-oro" : "text-[var(--muted)] hover:text-[var(--ink)]"}`}
               key={id}
             >
               {titulo}
-              {activa && (
-                <span className="absolute bottom-0 left-0 right-0 h-[3px] bg-[#e9b84f] rounded-full" />
-              )}
+              {activa && <span className="absolute bottom-0 left-0 right-0 h-[3px] bg-oro rounded-full" />}
             </button>
           );
         })}

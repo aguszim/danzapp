@@ -1,3 +1,4 @@
+import Dialogo from "../componentes/Dialogo.jsx";
 import { Pencil, ArrowUp, ArrowDown, Trash2, X } from "lucide-react";
 import { generarId } from "../constantes.js";
 // Rutinas: carga de participantes, orden de salida y edición.
@@ -148,20 +149,20 @@ export default function Rutinas() {
         colSpan={8}
         style={{
           padding: "6px 0",
-          borderTop: "3px solid #e9b84f",
-          borderBottom: "3px solid #e9b84f",
+          borderTop: "3px solid rgb(var(--bd-oro))",
+          borderBottom: "3px solid rgb(var(--bd-oro))",
         }}
       >
         <div
           style={{
             height: 56,
-            background: "var(--bg-2a2315)",
-            border: "2px dashed var(--bd-e9b84f)",
+            background: "rgb(var(--bg-realce))",
+            border: "2px dashed rgb(var(--bd-oro))",
             borderRadius: 12,
             display: "flex",
             alignItems: "center",
             justifyContent: "center",
-            color: "var(--fg-e9b84f)",
+            color: "rgb(var(--fg-oro))",
             fontWeight: 800,
             fontSize: 12,
             letterSpacing: "0.12em",
@@ -272,13 +273,15 @@ export default function Rutinas() {
         {!arrastreDeshabilitado && rutina.id === idAntesDeDestino && filaDestino}
         <tr
           data-routine-id={rutina.id}
-          className={`border-b hover:bg-[#1a1711] ${duplicada ? "border-[#e9b84f] bg-[#2a2315]/40" : "border-[var(--line)]/50"} ${destino ? (destino.position === "before" ? "routine-drop-before" : "routine-drop-after") : ""}`}
+          className={`border-b hover:bg-campo ${duplicada ? "border-oro bg-realce/40" : "border-[var(--line)]/50"} ${destino ? (destino.position === "before" ? "routine-drop-before" : "routine-drop-after") : ""}`}
           style={
             destino
               ? {
-                  background: "var(--bg-2a2315)",
+                  background: "rgb(var(--bg-realce))",
                   boxShadow:
-                    destino.position === "before" ? "inset 0 3px 0 #e9b84f" : "inset 0 -3px 0 #e9b84f",
+                    destino.position === "before"
+                      ? "inset 0 3px 0 rgb(var(--bd-oro))"
+                      : "inset 0 -3px 0 rgb(var(--bd-oro))",
                 }
               : undefined
           }
@@ -316,7 +319,7 @@ export default function Rutinas() {
                   empezarArrastre(e, rutina);
                 }
               }}
-              className={`inline-flex h-8 w-8 touch-none select-none items-center justify-center rounded-full text-[16px] leading-none ${arrastreDeshabilitado ? "cursor-not-allowed text-[#6d6350] opacity-60" : "cursor-grab text-[#a99c7e] hover:bg-[#2a2315] hover:text-[#e9b84f] active:cursor-grabbing active:text-[#e9b84f]"}`}
+              className={`inline-flex h-8 w-8 touch-none select-none items-center justify-center rounded-full text-[16px] leading-none ${arrastreDeshabilitado ? "cursor-not-allowed text-apagado opacity-60" : "cursor-grab text-tenue hover:bg-realce hover:text-oro active:cursor-grabbing active:text-oro"}`}
             >
               ⋮⋮
             </span>
@@ -349,7 +352,7 @@ export default function Rutinas() {
           <td className="font-bold font-body py-3">
             {rutina.competitor}
             {duplicada && (
-              <span className="ml-2 inline-block rounded-full border border-[#e9b84f] bg-[#2a2315] px-2 py-0.5 text-[9px] font-extrabold tracking-widest text-[#e9b84f]">
+              <span className="ml-2 inline-block rounded-full border border-oro bg-realce px-2 py-0.5 text-[9px] font-extrabold tracking-widest text-oro">
                 DUPLICADO
               </span>
             )}
@@ -375,14 +378,14 @@ export default function Rutinas() {
               style={
                 completa
                   ? {
-                      background: "var(--bg-1f2d22)",
-                      color: "var(--fg-7ed491)",
+                      background: "rgb(var(--bg-exito-fondo))",
+                      color: "rgb(var(--fg-exito))",
                       border: "1px solid #2f4a36",
                     }
                   : {
-                      background: "var(--bg-2a2315)",
-                      color: "var(--fg-e9b84f)",
-                      border: "1px solid var(--bd-2b2519)",
+                      background: "rgb(var(--bg-realce))",
+                      color: "rgb(var(--fg-oro))",
+                      border: "1px solid rgb(var(--bd-suave))",
                     }
               }
             >
@@ -394,7 +397,7 @@ export default function Rutinas() {
               <button
                 aria-label={`Editar ${rutina.competitor}`}
                 onClick={() => empezarEdicion(rutina)}
-                className="p-1.5 border border-[var(--line)] rounded-full bg-[#2a2315] text-[#d8cdae] hover:bg-[#241d10]"
+                className="p-1.5 border border-[var(--line)] rounded-full bg-realce text-tinta-2 hover:bg-realce-fuerte"
               >
                 <Pencil size={14} />
               </button>
@@ -403,7 +406,7 @@ export default function Rutinas() {
                 title={arrastreDeshabilitado ? "Para cambiar el orden, volvé a Ordenar por Orden" : "Subir"}
                 disabled={arrastreDeshabilitado}
                 onClick={() => moverRutina(rutina.id, -1)}
-                className="p-1.5 border border-[var(--line)] rounded-full bg-[#2a2315] text-[#d8cdae] hover:bg-[#241d10] disabled:opacity-40 disabled:cursor-not-allowed"
+                className="p-1.5 border border-[var(--line)] rounded-full bg-realce text-tinta-2 hover:bg-realce-fuerte disabled:opacity-40 disabled:cursor-not-allowed"
               >
                 <ArrowUp size={14} />
               </button>
@@ -412,7 +415,7 @@ export default function Rutinas() {
                 title={arrastreDeshabilitado ? "Para cambiar el orden, volvé a Ordenar por Orden" : "Bajar"}
                 disabled={arrastreDeshabilitado}
                 onClick={() => moverRutina(rutina.id, 1)}
-                className="p-1.5 border border-[var(--line)] rounded-full bg-[#2a2315] text-[#d8cdae] hover:bg-[#241d10] disabled:opacity-40 disabled:cursor-not-allowed"
+                className="p-1.5 border border-[var(--line)] rounded-full bg-realce text-tinta-2 hover:bg-realce-fuerte disabled:opacity-40 disabled:cursor-not-allowed"
               >
                 <ArrowDown size={14} />
               </button>
@@ -435,7 +438,7 @@ export default function Rutinas() {
                       ),
                   });
                 }}
-                className="p-1.5 text-[#e9b84f] hover:bg-[#2a2315] rounded-full"
+                className="p-1.5 text-oro hover:bg-realce rounded-full"
               >
                 <Trash2 size={14} />
               </button>
@@ -453,7 +456,7 @@ export default function Rutinas() {
           <p className="text-[12px] font-bold">
             <span
               style={{
-                color: "var(--fg-7ed491)",
+                color: "rgb(var(--fg-exito))",
               }}
             >
               {cantidadCompletas}
@@ -462,7 +465,7 @@ export default function Rutinas() {
             <span className="text-[var(--muted)]">·</span>{" "}
             <span
               style={{
-                color: "var(--fg-e9b84f)",
+                color: "rgb(var(--fg-oro))",
               }}
             >
               {cantidadIncompletas}
@@ -470,7 +473,7 @@ export default function Rutinas() {
             </span>
           </p>
         </div>
-        <div className="mt-5 rounded-[20px] border border-[var(--line)] bg-[#171410] p-5 sm:p-6">
+        <div className="mt-5 rounded-[20px] border border-[var(--line)] bg-panel p-5 sm:p-6">
           <div className="flex flex-wrap items-center gap-2">
             {["Todas", "Completas", "Incompletas"].map((item) => (
               <button
@@ -483,7 +486,7 @@ export default function Rutinas() {
               </button>
             ))}
           </div>
-          <p className="mt-5 text-[10px] font-extrabold uppercase tracking-[0.28em] text-[#e9b84f]">
+          <p className="mt-5 text-[10px] font-extrabold uppercase tracking-[0.28em] text-oro">
             Filtros por categoría · se combinan entre sí
           </p>
           <div className="grid gap-5 mt-3 sm:grid-cols-2 lg:grid-cols-3">
@@ -542,10 +545,14 @@ export default function Rutinas() {
         </div>
         <div className="grid sm:grid-cols-2 gap-4 mt-5">
           <div>
-            <label className="text-[10px] font-extrabold uppercase tracking-[0.14em] text-[var(--muted)]">
+            <label
+              htmlFor="rutina-nueva-nombre-del-competidor"
+              className="text-[10px] font-extrabold uppercase tracking-[0.14em] text-[var(--muted)]"
+            >
               Nombre del competidor *
             </label>
             <input
+              id="rutina-nueva-nombre-del-competidor"
               placeholder="Ej: Ana Pérez"
               value={nuevaRutina.competitor}
               onChange={(e) => {
@@ -563,10 +570,14 @@ export default function Rutinas() {
             />
           </div>
           <div>
-            <label className="text-[10px] font-extrabold uppercase tracking-[0.14em] text-[var(--muted)]">
+            <label
+              htmlFor="rutina-nueva-nombre-de-la-coreo"
+              className="text-[10px] font-extrabold uppercase tracking-[0.14em] text-[var(--muted)]"
+            >
               Nombre de la coreo (opcional)
             </label>
             <input
+              id="rutina-nueva-nombre-de-la-coreo"
               placeholder="Nombre de la coreo (opcional)"
               value={nuevaRutina.choreo}
               onChange={(e) =>
@@ -645,7 +656,7 @@ export default function Rutinas() {
         {errorNuevaRutina && (
           <p
             role="alert"
-            className="mt-3 rounded-[14px] border border-[#2b2519] bg-[#2a2315] px-4 py-3 text-[13px] font-bold text-[#e9b84f]"
+            className="mt-3 rounded-[14px] border border-suave bg-realce px-4 py-3 text-[13px] font-bold text-oro"
           >
             {errorNuevaRutina}
           </p>
@@ -654,7 +665,7 @@ export default function Rutinas() {
         {avisoDuplicado && nombresDuplicados.length > 0 && (
           <div
             role="alert"
-            className="mt-5 flex items-start justify-between gap-3 rounded-[16px] border border-[#e9b84f] bg-[#2a2315] px-4 py-3 text-[13px] font-bold text-[#e9b84f]"
+            className="mt-5 flex items-start justify-between gap-3 rounded-[16px] border border-oro bg-realce px-4 py-3 text-[13px] font-bold text-oro"
           >
             <span>
               {"⚠ Rutinas repetidas (mismo competidor y coreografía): "}
@@ -663,7 +674,7 @@ export default function Rutinas() {
             <button
               aria-label="Cerrar aviso de duplicado"
               onClick={() => setAvisoDuplicado(null)}
-              className="shrink-0 rounded-full p-1 hover:bg-[#241d10]"
+              className="shrink-0 rounded-full p-1 hover:bg-realce-fuerte"
             >
               <X size={16} />
             </button>
@@ -690,14 +701,14 @@ export default function Rutinas() {
         {ordenPorGrupo && (
           <p
             role="status"
-            className="mt-3 rounded-[14px] border border-[#2b2519] bg-[#2a2315] px-4 py-3 text-[12px] font-bold text-[#e9b84f]"
+            className="mt-3 rounded-[14px] border border-suave bg-realce px-4 py-3 text-[12px] font-bold text-oro"
           >
             Solo cambia la vista: los números de orden no se modifican. Para arrastrar, volvé a Ordenar por
             Orden.
           </p>
         )}
         {rutinasVisibles.length === 0 ? (
-          <div className="mt-6 rounded-[18px] border border-[var(--line)] bg-[#171410] p-6 text-center">
+          <div className="mt-6 rounded-[18px] border border-[var(--line)] bg-panel p-6 text-center">
             <p className="font-bold text-[14px]">Sin resultados para estos filtros</p>
             <button
               onClick={limpiarFiltrosRutinas}
@@ -741,10 +752,10 @@ export default function Rutinas() {
                 {ordenPorGrupo
                   ? gruposRutinas.map((seccion) => (
                       <Fragment key={seccion.label}>
-                        <tr className="bg-[#2a2315]">
+                        <tr className="bg-realce">
                           <td
                             colSpan={8}
-                            className="py-3 px-3 text-center text-[12px] font-extrabold uppercase tracking-[0.22em] text-[#e9b84f]"
+                            className="py-3 px-3 text-center text-[12px] font-extrabold uppercase tracking-[0.22em] text-oro"
                           >
                             {"— "}
                             {seccion.label}
@@ -761,13 +772,12 @@ export default function Rutinas() {
           </div>
         )}
         {rutinaEditando && (
-          <div
-            className="fixed inset-0 z-50 flex items-end sm:items-center justify-center bg-black/60 p-4 backdrop-blur-sm"
-            role="dialog"
-            aria-modal="true"
+          <Dialogo
+            onCerrar={() => setRutinaEditando(null)}
             aria-label="Editar participante"
+            className="fixed inset-0 z-50 flex items-end sm:items-center justify-center bg-black/60 p-4 backdrop-blur-sm"
           >
-            <div className="w-full max-w-lg max-h-[92vh] overflow-y-auto rounded-[24px] bg-[#0e0c09] p-6 sm:p-7 shadow-2xl border border-[var(--line)]">
+            <div className="w-full max-w-lg max-h-[92vh] overflow-y-auto rounded-[24px] bg-tarjeta p-6 sm:p-7 shadow-2xl border border-[var(--line)]">
               <div className="flex justify-between items-start gap-3">
                 <h3 className="font-display text-[22px] font-black">Editar participante</h3>
                 <button
@@ -780,10 +790,14 @@ export default function Rutinas() {
               </div>
               <div className="grid sm:grid-cols-2 gap-3 mt-5">
                 <div>
-                  <label className="text-[10px] font-extrabold uppercase tracking-[0.14em] text-[#e9b84f]">
+                  <label
+                    htmlFor="rutina-editar-nombre-del-competidor"
+                    className="text-[10px] font-extrabold uppercase tracking-[0.14em] text-oro"
+                  >
                     Nombre del competidor *
                   </label>
                   <input
+                    id="rutina-editar-nombre-del-competidor"
                     value={formEdicion.competitor}
                     onChange={(e) =>
                       setFormEdicion({
@@ -795,10 +809,14 @@ export default function Rutinas() {
                   />
                 </div>
                 <div>
-                  <label className="text-[10px] font-extrabold uppercase tracking-[0.14em] text-[#e9b84f]">
+                  <label
+                    htmlFor="rutina-editar-nombre-de-la-coreo"
+                    className="text-[10px] font-extrabold uppercase tracking-[0.14em] text-oro"
+                  >
                     Nombre de la coreo (opcional)
                   </label>
                   <input
+                    id="rutina-editar-nombre-de-la-coreo"
                     value={formEdicion.choreo}
                     onChange={(e) =>
                       setFormEdicion({
@@ -810,10 +828,14 @@ export default function Rutinas() {
                   />
                 </div>
                 <div>
-                  <label className="text-[10px] font-extrabold uppercase tracking-[0.14em] text-[#e9b84f]">
+                  <label
+                    htmlFor="rutina-editar-academia"
+                    className="text-[10px] font-extrabold uppercase tracking-[0.14em] text-oro"
+                  >
                     Academia
                   </label>
                   <input
+                    id="rutina-editar-academia"
                     value={formEdicion.academy}
                     onChange={(e) =>
                       setFormEdicion({
@@ -825,10 +847,14 @@ export default function Rutinas() {
                   />
                 </div>
                 <div>
-                  <label className="text-[10px] font-extrabold uppercase tracking-[0.14em] text-[#e9b84f]">
+                  <label
+                    htmlFor="rutina-editar-orden"
+                    className="text-[10px] font-extrabold uppercase tracking-[0.14em] text-oro"
+                  >
                     Orden
                   </label>
                   <input
+                    id="rutina-editar-orden"
                     type="number"
                     min={1}
                     max={rutinas.length}
@@ -843,10 +869,14 @@ export default function Rutinas() {
                   />
                 </div>
                 <div>
-                  <label className="text-[10px] font-extrabold uppercase tracking-[0.14em] text-[#e9b84f]">
+                  <label
+                    htmlFor="rutina-editar-edad"
+                    className="text-[10px] font-extrabold uppercase tracking-[0.14em] text-oro"
+                  >
                     Edad
                   </label>
                   <select
+                    id="rutina-editar-edad"
                     value={formEdicion.edad}
                     onChange={(e) =>
                       setFormEdicion({
@@ -862,10 +892,14 @@ export default function Rutinas() {
                   </select>
                 </div>
                 <div>
-                  <label className="text-[10px] font-extrabold uppercase tracking-[0.14em] text-[#e9b84f]">
+                  <label
+                    htmlFor="rutina-editar-estilo"
+                    className="text-[10px] font-extrabold uppercase tracking-[0.14em] text-oro"
+                  >
                     Estilo
                   </label>
                   <select
+                    id="rutina-editar-estilo"
                     value={formEdicion.estilo}
                     onChange={(e) =>
                       setFormEdicion({
@@ -881,10 +915,14 @@ export default function Rutinas() {
                   </select>
                 </div>
                 <div className="sm:col-span-2">
-                  <label className="text-[10px] font-extrabold uppercase tracking-[0.14em] text-[#e9b84f]">
+                  <label
+                    htmlFor="rutina-editar-modalidad"
+                    className="text-[10px] font-extrabold uppercase tracking-[0.14em] text-oro"
+                  >
                     Modalidad
                   </label>
                   <select
+                    id="rutina-editar-modalidad"
                     value={formEdicion.modalidad}
                     onChange={(e) =>
                       setFormEdicion({
@@ -901,7 +939,7 @@ export default function Rutinas() {
                 </div>
               </div>
               {errorEdicion && (
-                <p role="alert" className="mt-3 text-[13px] font-bold text-[#e9b84f]">
+                <p role="alert" className="mt-3 text-[13px] font-bold text-oro">
                   {errorEdicion}
                 </p>
               )}
@@ -920,7 +958,7 @@ export default function Rutinas() {
                 </button>
               </div>
             </div>
-          </div>
+          </Dialogo>
         )}
       </section>
     </div>

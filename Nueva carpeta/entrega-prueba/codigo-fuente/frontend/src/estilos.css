@@ -67,6 +67,8 @@
   --font-display:"Fraunces", Georgia, serif;
   --font-body:"Manrope", ui-sans-serif, system-ui, sans-serif;
   --shadow-soft:0 8px 32px rgba(0,0,0,0.35);
+  --pista:#2a2315;
+  --borde-perilla:#12100c;
   --safe-area-inset-top: env(safe-area-inset-top, 0px);
 }
 
@@ -242,20 +244,34 @@ input[type="range"].slider-warm{
   -webkit-appearance:none;
   -moz-appearance:none;
        appearance:none;
+  /* El alto es la zona que responde al dedo; lo que se ve es la pista. */
+  height:44px;
+  background:transparent;
+  cursor:pointer;
+  touch-action:pan-y;
+}
+
+input[type="range"].slider-warm::-webkit-slider-runnable-track{
   height:8px;
-  background:#2a2315;
+  background:var(--pista);
+  border-radius:999px;
+}
+
+input[type="range"].slider-warm::-moz-range-track{
+  height:8px;
+  background:var(--pista);
   border-radius:999px;
 }
 
 input[type="range"].slider-warm::-webkit-slider-thumb{
   -webkit-appearance:none;
-  width:22px;
-  height:22px;
+  width:28px;
+  height:28px;
+  margin-top:-10px;
   border-radius:50%;
   background:var(--accent);
-  border:3px solid #12100c;
+  border:3px solid var(--borde-perilla);
   box-shadow:0 2px 8px rgba(233,184,79,0.35);
-  cursor:pointer;
 }
 
 input[type="range"].slider-warm::-moz-range-thumb{
@@ -263,9 +279,8 @@ input[type="range"].slider-warm::-moz-range-thumb{
   height:22px;
   border-radius:50%;
   background:var(--accent);
-  border:3px solid #12100c;
+  border:3px solid var(--borde-perilla);
   box-shadow:0 2px 8px rgba(233,184,79,0.35);
-  cursor:pointer;
 }
 
 /* Responsive enfocado a tablets: sin overflow horizontal, controles táctiles */
@@ -340,48 +355,28 @@ main, nav > div, header, section, table{
 /* Indicador de destino al arrastrar una rutina: línea dorada encima o debajo de la fila */
 
 tr.routine-drop-before > td{
-  border-top:3px solid #e9b84f!important
+  border-top:3px solid rgb(var(--bd-oro))!important
 }
 
 tr.routine-drop-after > td{
-  border-bottom:3px solid #e9b84f!important
+  border-bottom:3px solid rgb(var(--bd-oro))!important
 }
 
-/* === MODO DIA (generado) === */
-html.dia .border-\[\#171410\]{border-color:rgb(229 217 190 / var(--tw-border-opacity, 1))!important}
-html.dia .border-\[\#2a2315\]{border-color:rgb(226 213 184 / var(--tw-border-opacity, 1))!important}
-html.dia .border-\[\#2b2519\]{border-color:rgb(221 208 178 / var(--tw-border-opacity, 1))!important}
-html.dia .border-\[\#e9b84f\]{border-color:rgb(192 138 30 / var(--tw-border-opacity, 1))!important}
-html.dia .border-t-\[\#e9b84f\]{border-top-color:rgb(192 138 30 / var(--tw-border-opacity, 1))!important}
-html.dia .bg-\[\#080705\]{background-color:rgb(246 241 230 / var(--tw-bg-opacity, 1))!important}
-html.dia .bg-\[\#080705\]\/80{background-color:rgb(246 241 230 / 0.8)!important}
-html.dia .bg-\[\#080705\]\/95{background-color:rgb(246 241 230 / 0.95)!important}
-html.dia .bg-\[\#0a0907\]{background-color:rgb(243 237 224 / var(--tw-bg-opacity, 1))!important}
-html.dia .bg-\[\#0e0c09\]{background-color:rgb(255 253 248 / var(--tw-bg-opacity, 1))!important}
-html.dia .bg-\[\#12100c\]{background-color:rgb(239 230 210 / var(--tw-bg-opacity, 1))!important}
-html.dia .bg-\[\#171410\]{background-color:rgb(251 247 239 / var(--tw-bg-opacity, 1))!important}
-html.dia .bg-\[\#1a1711\]{background-color:rgb(255 255 255 / var(--tw-bg-opacity, 1))!important}
-html.dia .bg-\[\#1f2d22\]{background-color:rgb(226 241 229 / var(--tw-bg-opacity, 1))!important}
-html.dia .bg-\[\#2a2315\]{background-color:rgb(241 231 209 / var(--tw-bg-opacity, 1))!important}
-html.dia .bg-\[\#2a2315\]\/40{background-color:rgb(241 231 209 / 0.4)!important}
-html.dia .text-\[\#6d6350\]{color:rgb(138 125 99 / var(--tw-text-opacity, 1))!important}
-html.dia .text-\[\#7ed491\]{color:rgb(47 122 67 / var(--tw-text-opacity, 1))!important}
-html.dia .text-\[\#a99c7e\]{color:rgb(107 94 68 / var(--tw-text-opacity, 1))!important}
-html.dia .text-\[\#d8cdae\]{color:rgb(58 47 32 / var(--tw-text-opacity, 1))!important}
-html.dia .text-\[\#ddd2b8\]{color:rgb(42 33 22 / var(--tw-text-opacity, 1))!important}
-html.dia .text-\[\#e9b84f\]{color:rgb(147 101 12 / var(--tw-text-opacity, 1))!important}
-html.dia .accent-\[\#e9b84f\]{accent-color:#93650c!important}
-html.dia .hover\:border-\[\#e9b84f\]:hover{border-color:rgb(192 138 30 / var(--tw-border-opacity, 1))!important}
-html.dia .hover\:bg-\[\#171410\]:hover{background-color:rgb(251 247 239 / var(--tw-bg-opacity, 1))!important}
-html.dia .hover\:bg-\[\#1a1711\]:hover{background-color:rgb(255 255 255 / var(--tw-bg-opacity, 1))!important}
-html.dia .hover\:bg-\[\#241d10\]:hover{background-color:rgb(236 223 194 / var(--tw-bg-opacity, 1))!important}
-html.dia .hover\:bg-\[\#2a2315\]:hover{background-color:rgb(241 231 209 / var(--tw-bg-opacity, 1))!important}
-html.dia .hover\:text-\[\#a99c7e\]:hover{color:rgb(107 94 68 / var(--tw-text-opacity, 1))!important}
-html.dia .hover\:text-\[\#e9b84f\]:hover{color:rgb(147 101 12 / var(--tw-text-opacity, 1))!important}
-html.dia .active\:text-\[\#e9b84f\]:active{color:rgb(147 101 12 / var(--tw-text-opacity, 1))!important}
-:root{--bg-080705:#080705;--bg-0a0907:#0a0907;--bg-0e0c09:#0e0c09;--bg-12100c:#12100c;--bg-171410:#171410;--bg-1a1711:#1a1711;--bg-241d10:#241d10;--bg-2a2315:#2a2315;--bg-2b2519:#2b2519;--bg-1f2d22:#1f2d22;--bg-e9b84f:#e9b84f;--bg-f7d67f:#f7d67f;--bg-a87b23:#a87b23;--bg-ddd2b8:#ddd2b8;--bg-d8cdae:#d8cdae;--bg-cbbf9f:#cbbf9f;--bg-a99c7e:#a99c7e;--fg-ddd2b8:#ddd2b8;--fg-d8cdae:#d8cdae;--fg-cbbf9f:#cbbf9f;--fg-a99c7e:#a99c7e;--fg-6d6350:#6d6350;--fg-e9b84f:#e9b84f;--fg-f7d67f:#f7d67f;--fg-a87b23:#a87b23;--fg-7ed491:#7ed491;--fg-12100c:#12100c;--fg-171410:#171410;--fg-2a2315:#2a2315;--bd-171410:#171410;--bd-2a2315:#2a2315;--bd-2b2519:#2b2519;--bd-241d10:#241d10;--bd-e9b84f:#e9b84f;--bd-a99c7e:#a99c7e}
-html.dia{--bg-080705:#f6f1e6;--bg-0a0907:#f3ede0;--bg-0e0c09:#fffdf8;--bg-12100c:#efe6d2;--bg-171410:#fbf7ef;--bg-1a1711:#ffffff;--bg-241d10:#ecdfc2;--bg-2a2315:#f1e7d1;--bg-2b2519:#efe4cc;--bg-1f2d22:#e2f1e5;--bg-e9b84f:#e9b84f;--bg-f7d67f:#f7d67f;--bg-a87b23:#a87b23;--bg-ddd2b8:#2a2116;--bg-d8cdae:#3a2f20;--bg-cbbf9f:#4a3d2a;--bg-a99c7e:#6f6248;--fg-ddd2b8:#2a2116;--fg-d8cdae:#3a2f20;--fg-cbbf9f:#4a3d2a;--fg-a99c7e:#6b5e44;--fg-6d6350:#8a7d63;--fg-e9b84f:#93650c;--fg-f7d67f:#a87b23;--fg-a87b23:#7d5a14;--fg-7ed491:#2f7a43;--fg-12100c:#12100c;--fg-171410:#171410;--fg-2a2315:#2a2315;--bd-171410:#e5d9be;--bd-2a2315:#e2d5b8;--bd-2b2519:#ddd0b2;--bd-241d10:#e6d9bd;--bd-e9b84f:#c08a1e;--bd-a99c7e:#b9ab8b;color-scheme:light;--surface:#f6f1e6;--surface-2:#fffdf8;--card:#fffdf8;--card-2:#fbf7ef;--card-3:#ffffff;--line:#e2d5b8;--line-2:#e6d9bd;--line-3:#ddd0b2;--ink:#2a2116;--ink-2:#3a2f20;--ink-3:#4a3d2a;--muted:#6b5e44;--muted-2:#8a7d63;--accent:#c08a1e;--shadow-soft:0 8px 32px rgba(80,60,20,.12)}
-:root{color-scheme:dark}
+/* === COLORES POR ROL ===
+   Canales RGB para que Tailwind pueda aplicar opacidad (bg-oro/20). Cada color se define acá una sola
+   vez por tema: --bg-* fondos, --fg-* textos, --bd-* bordes. No hace falta corregir clases sueltas. */
+:root{
+  color-scheme:dark;
+  --bg-fondo:8 7 5; --bg-fondo-alt:10 9 7; --bg-tarjeta:14 12 9; --bg-hondo:18 16 12; --bg-panel:23 20 16; --bg-campo:26 23 17; --bg-realce-fuerte:36 29 16; --bg-realce:42 35 21; --bg-suave:43 37 25; --bg-exito-fondo:31 45 34; --bg-peligro-fondo:90 31 20; --bg-oro:233 184 79; --bg-oro-claro:247 214 127; --bg-exito:126 212 145; --bg-apagado:109 99 80;
+  --fg-tinta:221 210 184; --fg-tinta-2:216 205 174; --fg-tinta-3:203 191 159; --fg-tenue:169 156 126; --fg-apagado:109 99 80; --fg-oro:233 184 79; --fg-oro-claro:247 214 127; --fg-exito:126 212 145; --fg-peligro:224 122 95; --fg-peligro-sobre:255 217 207; --fg-sobre-oro:18 16 12;
+  --bd-panel:23 20 16; --bd-realce:42 35 21; --bd-suave:43 37 25; --bd-oro:233 184 79; --bd-oro-claro:247 214 127; --bd-tenue:169 156 126; --bd-peligro:224 122 95;
+}
+html.dia{
+  color-scheme:light;--surface:#f6f1e6;--surface-2:#fffdf8;--card:#fffdf8;--card-2:#fbf7ef;--card-3:#ffffff;--line:#e2d5b8;--line-2:#e6d9bd;--line-3:#ddd0b2;--ink:#2a2116;--ink-2:#3a2f20;--ink-3:#4a3d2a;--muted:#6b5e44;--muted-2:#8a7d63;--accent:#c08a1e;--shadow-soft:0 8px 32px rgba(80,60,20,.12);--pista:#e6d9bd;--borde-perilla:#fffdf8;
+  --bg-fondo:246 241 230; --bg-fondo-alt:243 237 224; --bg-tarjeta:255 253 248; --bg-hondo:239 230 210; --bg-panel:251 247 239; --bg-campo:255 255 255; --bg-realce-fuerte:236 223 194; --bg-realce:241 231 209; --bg-suave:239 228 204; --bg-exito-fondo:226 241 229; --bg-peligro-fondo:90 31 20; --bg-oro:233 184 79; --bg-oro-claro:247 214 127; --bg-exito:47 122 67; --bg-apagado:138 125 99;
+  --fg-tinta:42 33 22; --fg-tinta-2:58 47 32; --fg-tinta-3:74 61 42; --fg-tenue:107 94 68; --fg-apagado:138 125 99; --fg-oro:147 101 12; --fg-oro-claro:125 90 20; --fg-exito:47 122 67; --fg-peligro:168 67 42; --fg-peligro-sobre:255 217 207; --fg-sobre-oro:18 16 12;
+  --bd-panel:229 217 190; --bd-realce:226 213 184; --bd-suave:221 208 178; --bd-oro:192 138 30; --bd-oro-claro:168 123 35; --bd-tenue:185 171 139; --bd-peligro:192 85 58;
+}
 html.dia .gold-text{background:linear-gradient(90deg,#c99a2e,#a87b23,#7d5a14);-webkit-background-clip:text;background-clip:text}
 html.dia .btn-secondary{background:#f1e7d1;color:#3a2f20}
 html.dia .btn-secondary:hover{background:#ecdfc2}
@@ -389,9 +384,6 @@ html.dia .chip,html.dia .pill{background:#f1e7d1;color:#3a2f20}
 html.dia .input-warm{background:#ffffff;color:#2a2116}
 html.dia .input-warm::placeholder{color:#9a8d72}
 html.dia select.input-warm option{background:#ffffff;color:#2a2116}
-html.dia input[type=range].slider-warm{background:#e6d9bd}
-html.dia input[type=range].slider-warm::-webkit-slider-thumb{border-color:#fffdf8}
-html.dia input[type=range].slider-warm::-moz-range-thumb{border-color:#fffdf8}
 html.dia [class*='shadow-[0_']{box-shadow:0 10px 30px rgba(80,60,20,.10)!important}
 /* === FIN MODO DIA === */
 

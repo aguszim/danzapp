@@ -50,7 +50,7 @@ export default function AdminEventoYCategorias() {
     setCategorias(
       categorias.map((g) =>
         g.id === grupo.id
-          ? { ...g, items: [...g.items, { id: generarId(), name: nombre, color: "var(--fg-e9b84f)" }] }
+          ? { ...g, items: [...g.items, { id: generarId(), name: nombre, color: "#e9b84f" }] }
           : g,
       ),
     );
@@ -79,28 +79,28 @@ export default function AdminEventoYCategorias() {
   };
   return (
     <div className="space-y-6">
-      <div className="rounded-[24px] bg-[#0e0c09] text-[#ddd2b8] p-6 sm:p-7 flex flex-col lg:flex-row gap-6 justify-between overflow-hidden relative shadow-[0_8px_32px_rgba(0,0,0,0.35)] border border-[var(--line)]">
-        <div className="absolute -right-24 -top-24 h-[320px] w-[320px] rounded-full bg-[#e9b84f]/20 blur-[40px]" />
+      <div className="rounded-[24px] bg-tarjeta text-tinta p-6 sm:p-7 flex flex-col lg:flex-row gap-6 justify-between overflow-hidden relative shadow-[0_8px_32px_rgba(0,0,0,0.35)] border border-[var(--line)]">
+        <div className="absolute -right-24 -top-24 h-[320px] w-[320px] rounded-full bg-oro/20 blur-[40px]" />
         <div className="relative">
           <h1 className="font-display text-[38px] sm:text-[52px] leading-[0.95] tracking-[-0.03em] font-black">
             Todo listo para
             <br />
             que suene la música.
           </h1>
-          <p className="font-body text-[15px] leading-[1.5] text-[#a99c7e] mt-4 max-w-[520px]">
+          <p className="font-body text-[15px] leading-[1.5] text-tenue mt-4 max-w-[520px]">
             Configurá categorías, criterios, jueces y rutinas. Los cambios se reflejan al instante en la vista
             del juez, la pantalla en vivo y el control del organizador.
           </p>
           <div className="flex flex-wrap gap-2 mt-6">
-            <span className="chip bg-[#2a2315] text-[#d8cdae] border-[#2b2519]">
+            <span className="chip bg-realce text-tinta-2 border-suave">
               {rutinas.length}
               {" rutinas"}
             </span>
-            <span className="chip bg-[#2a2315] text-[#d8cdae] border-[#2b2519]">
+            <span className="chip bg-realce text-tinta-2 border-suave">
               {jueces.filter((juez) => !juez.retired).length}
               {" jueces"}
             </span>
-            <span className="chip bg-[#2a2315] text-[#d8cdae] border-[#2b2519]">
+            <span className="chip bg-realce text-tinta-2 border-suave">
               {criterios.length}
               {" criterios"}
             </span>
@@ -110,11 +110,11 @@ export default function AdminEventoYCategorias() {
             </span>
           </div>
         </div>
-        <div className="bg-[#171410] text-[#ddd2b8] rounded-[24px] p-6 w-full lg:w-[360px] shrink-0 relative border border-[var(--line)]">
+        <div className="bg-panel text-tinta rounded-[24px] p-6 w-full lg:w-[360px] shrink-0 relative border border-[var(--line)]">
           <p className="font-display text-[18px] font-bold tracking-tight">Datos generales</p>
           <label
             htmlFor="evento-titulo-1"
-            className="text-[10px] font-extrabold uppercase tracking-[0.28em] mt-4 block text-[#e9b84f]"
+            className="text-[10px] font-extrabold uppercase tracking-[0.28em] mt-4 block text-oro"
           >
             Nombre del evento
           </label>
@@ -130,12 +130,12 @@ export default function AdminEventoYCategorias() {
               aria-label="Nombre del evento, parte destacada en dorado"
               value={evento.titleSecond}
               onChange={(e) => cambiarTitulo({ titleSecond: e.target.value })}
-              className="input-warm w-full min-w-0 px-3 py-2.5 text-[14px] font-medium text-[#e9b84f]"
+              className="input-warm w-full min-w-0 px-3 py-2.5 text-[14px] font-medium text-oro"
             />
           </div>
           <label
             htmlFor="evento-subtitulo"
-            className="text-[10px] font-extrabold uppercase tracking-[0.28em] mt-3 block text-[#e9b84f]"
+            className="text-[10px] font-extrabold uppercase tracking-[0.28em] mt-3 block text-oro"
           >
             Texto sobre el nombre
           </label>
@@ -146,10 +146,14 @@ export default function AdminEventoYCategorias() {
             onChange={(e) => setEvento({ ...evento, subtitle: e.target.value })}
             className="input-warm w-full px-3 py-2.5 mt-1 text-[14px] font-medium"
           />
-          <label className="text-[10px] font-extrabold uppercase tracking-[0.28em] mt-3 block text-[#e9b84f]">
+          <label
+            htmlFor="evento-sede"
+            className="text-[10px] font-extrabold uppercase tracking-[0.28em] mt-3 block text-oro"
+          >
             Sede
           </label>
           <input
+            id="evento-sede"
             value={evento.venue}
             onChange={(e) =>
               setEvento({
@@ -159,10 +163,14 @@ export default function AdminEventoYCategorias() {
             }
             className="input-warm w-full px-3 py-2.5 mt-1 text-[14px] font-medium"
           />
-          <label className="text-[10px] font-extrabold uppercase tracking-[0.28em] mt-3 block text-[#e9b84f]">
+          <label
+            htmlFor="evento-fecha"
+            className="text-[10px] font-extrabold uppercase tracking-[0.28em] mt-3 block text-oro"
+          >
             Fecha
           </label>
           <input
+            id="evento-fecha"
             type="date"
             value={evento.date}
             onChange={(e) =>
@@ -178,7 +186,7 @@ export default function AdminEventoYCategorias() {
       <section className="rounded-[24px] bg-[var(--card)] p-6 sm:p-7 border border-[var(--line)] shadow-[var(--shadow-soft)]">
         <div className="flex justify-between items-center flex-wrap gap-2">
           <h2 className="font-display text-[28px] font-bold tracking-tight">Categorías</h2>
-          <span className="pill bg-[#2a2315] border-[#2b2519] text-[#e9b84f]">
+          <span className="pill bg-realce border-suave text-oro">
             {categorias.reduce((total, grupo) => total + grupo.items.length, 0)}
             {" categorías · 3 grupos configurables"}
           </span>
@@ -186,17 +194,14 @@ export default function AdminEventoYCategorias() {
         {avisoCategorias && (
           <p
             role="status"
-            className="mt-3 rounded-[14px] border border-[#2b2519] bg-[#2a2315] px-4 py-3 text-[13px] font-bold text-[#e9b84f]"
+            className="mt-3 rounded-[14px] border border-suave bg-realce px-4 py-3 text-[13px] font-bold text-oro"
           >
             {avisoCategorias}
           </p>
         )}
         <div className="grid md:grid-cols-3 tablet-two gap-6 mt-6">
           {categorias.map((grupo, indice) => (
-            <div
-              className="rounded-[20px] border border-[var(--line)] p-6 bg-[#171410] min-w-0"
-              key={grupo.id}
-            >
+            <div className="rounded-[20px] border border-[var(--line)] p-6 bg-panel min-w-0" key={grupo.id}>
               <div className="flex justify-between items-center">
                 <h3 className="font-display text-[18px] font-bold">{grupo.label}</h3>
                 <label className="flex items-center gap-2 text-[11px] font-extrabold uppercase tracking-widest">
@@ -209,7 +214,7 @@ export default function AdminEventoYCategorias() {
                       copia[indice].enabled = e.target.checked;
                       setCategorias(copia);
                     }}
-                    className="h-5 w-5 accent-[#e9b84f] rounded"
+                    className="h-5 w-5 accent-oro rounded"
                   />
                 </label>
               </div>
@@ -226,7 +231,7 @@ export default function AdminEventoYCategorias() {
                       type="button"
                       aria-label={`Eliminar ${item.name}`}
                       onClick={() => eliminarItem(grupo, item)}
-                      className="p-2 text-[#e9b84f] hover:bg-[#2a2315] rounded-full"
+                      className="p-2 text-oro hover:bg-realce rounded-full"
                     >
                       <Trash2 size={16} className="pointer-events-none" />
                     </button>
@@ -250,7 +255,7 @@ export default function AdminEventoYCategorias() {
                 <button
                   aria-label={`Agregar ${grupo.label.toLowerCase()}`}
                   onClick={() => agregarItem(grupo)}
-                  className="rounded-full bg-[#2a2315] text-[#d8cdae] px-4 font-bold text-[14px] border border-[var(--line)]"
+                  className="rounded-full bg-realce text-tinta-2 px-4 font-bold text-[14px] border border-[var(--line)]"
                 >
                   ＋
                 </button>

@@ -1,6 +1,6 @@
 // Importar participantes desde Excel: plantilla, vista previa, corrección de filas y filas pendientes.
+import Dialogo from "./Dialogo.jsx";
 import { useRef, useState } from "react";
-import { createPortal } from "react-dom";
 import { FileSpreadsheet, Upload, X } from "lucide-react";
 import { useApp } from "../contexto.js";
 import { generarId } from "../constantes.js";
@@ -133,17 +133,17 @@ export default function ImportacionExcel() {
   };
 
   return (
-    <div className="mt-5 rounded-[18px] border border-[var(--line)] bg-[#171410] p-4 flex flex-wrap items-center justify-between gap-3">
+    <div className="mt-5 rounded-[18px] border border-[var(--line)] bg-panel p-4 flex flex-wrap items-center justify-between gap-3">
       <div className="min-w-0">
         <p className="font-display text-[16px] font-bold flex items-center gap-2">
-          <FileSpreadsheet size={18} className="text-[#e9b84f]" />
+          <FileSpreadsheet size={18} className="text-oro" />
           {" Cargar participantes desde Excel"}
         </p>
-        <p className="text-[12px] text-[#a99c7e] mt-1">
+        <p className="text-[12px] text-tenue mt-1">
           Descargá la plantilla, completala y subila: vas a ver una vista previa antes de agregar.
         </p>
         {error && (
-          <p role="alert" className="mt-2 text-[12px] font-bold text-[#e9b84f]">
+          <p role="alert" className="mt-2 text-[12px] font-bold text-oro">
             {error}
           </p>
         )}
@@ -176,118 +176,115 @@ export default function ImportacionExcel() {
         {pendientes.length > 0 && (
           <button
             onClick={() => setFilas(pendientes)}
-            className="rounded-full border border-[#e9b84f] text-[#e9b84f] px-4 py-2.5 text-[12px] font-bold"
+            className="rounded-full border border-oro text-oro px-4 py-2.5 text-[12px] font-bold"
           >
             {`Corregir ${pendientes.length} ${pendientes.length === 1 ? "fila pendiente" : "filas pendientes"}`}
           </button>
         )}
       </div>
-      {filas &&
-        createPortal(
-          <div
-            className="fixed inset-0 z-[70] flex items-center justify-center bg-black/70 p-3 backdrop-blur-sm"
-            role="dialog"
-            aria-modal="true"
-            aria-label="Vista previa de la importación"
-          >
-            <div className="w-full max-w-6xl max-h-[92vh] flex flex-col rounded-[24px] bg-[#0e0c09] border border-[var(--line)] shadow-2xl">
-              <div className="p-5 sm:p-6 border-b border-[var(--line)] flex justify-between gap-3">
-                <div>
-                  <h2 className="font-display text-[22px] font-black">Vista previa de la importación</h2>
-                  <p className="text-[12px] text-[#a99c7e] mt-1">
-                    {`${paraAgregar.length} para agregar · ${conErrores.length} con errores (podés corregirlos acá o dejarlos pendientes)`}
-                  </p>
-                </div>
-                <button
-                  aria-label="Cerrar"
-                  onClick={() => setFilas(null)}
-                  className="p-2 rounded-full btn-secondary shrink-0 self-start"
-                >
-                  <X size={16} />
-                </button>
+      {filas && (
+        <Dialogo
+          onCerrar={() => setFilas(null)}
+          aria-label="Vista previa de la importación"
+          className="fixed inset-0 z-[70] flex items-center justify-center bg-black/70 p-3 backdrop-blur-sm"
+        >
+          <div className="w-full max-w-6xl max-h-[92vh] flex flex-col rounded-[24px] bg-tarjeta border border-[var(--line)] shadow-2xl">
+            <div className="p-5 sm:p-6 border-b border-[var(--line)] flex justify-between gap-3">
+              <div>
+                <h2 className="font-display text-[22px] font-black">Vista previa de la importación</h2>
+                <p className="text-[12px] text-tenue mt-1">
+                  {`${paraAgregar.length} para agregar · ${conErrores.length} con errores (podés corregirlos acá o dejarlos pendientes)`}
+                </p>
               </div>
-              <div className="overflow-auto p-3 sm:p-5">
-                <table className="w-full text-[12px]">
-                  <thead>
-                    <tr className="text-left text-[10px] uppercase tracking-[0.12em] text-[#a99c7e]">
-                      <th className="p-2">Agregar</th>
-                      <th className="p-2">Fila</th>
-                      <th className="p-2">Competidor</th>
-                      <th className="p-2">Coreografía</th>
-                      <th className="p-2">Academia</th>
-                      <th className="p-2">Edad</th>
-                      <th className="p-2">Estilo</th>
-                      <th className="p-2">Modalidad</th>
-                      <th className="p-2">Estado</th>
-                    </tr>
-                  </thead>
-                  <tbody>
-                    {filas.map((fila) => (
-                      <tr className="border-t border-[var(--line)] align-top" key={fila.id}>
-                        <td className="p-2">
-                          <input
-                            type="checkbox"
-                            aria-label={`Agregar fila ${fila.numero}`}
-                            checked={fila.incluir && !fila.errores.length}
-                            disabled={fila.errores.length > 0}
-                            onChange={(e) =>
-                              setFilas((actuales) =>
-                                actuales.map((f) =>
-                                  f.id === fila.id ? { ...f, incluir: e.target.checked } : f,
-                                ),
-                              )
-                            }
-                            className="h-4 w-4 accent-[#e9b84f]"
-                          />
-                        </td>
-                        <td className="p-2 text-[#a99c7e]">{fila.numero}</td>
-                        <td className="p-2">{celdaEditable(fila, "competitor")}</td>
-                        <td className="p-2">{celdaEditable(fila, "choreo")}</td>
-                        <td className="p-2">{celdaEditable(fila, "academy")}</td>
-                        <td className="p-2">{celdaEditable(fila, "edad")}</td>
-                        <td className="p-2">{celdaEditable(fila, "estilo")}</td>
-                        <td className="p-2">{celdaEditable(fila, "modalidad")}</td>
-                        <td className="p-2 min-w-[180px]">
-                          {fila.errores.length ? (
-                            <span className="font-bold text-[#e07a5f]">{fila.errores.join(" · ")}</span>
-                          ) : fila.aviso ? (
-                            <span className="font-bold text-[#e9b84f]">{fila.aviso}</span>
-                          ) : (
-                            <span className="font-bold" style={{ color: "var(--fg-7ed491)" }}>
-                              Lista
-                            </span>
-                          )}
-                        </td>
-                      </tr>
-                    ))}
-                  </tbody>
-                </table>
-              </div>
-              <div className="p-4 sm:p-5 border-t border-[var(--line)] flex flex-wrap justify-end gap-2">
-                <button
-                  onClick={() => {
-                    setPendientes([]);
-                    guardarPendientes([]);
-                    setFilas(null);
-                  }}
-                  className="rounded-full btn-secondary px-5 py-3 text-[13px] font-bold"
-                >
-                  Descartar todo
-                </button>
-                <button
-                  onClick={agregar}
-                  className="rounded-full btn-gold px-5 py-3 text-[13px] font-extrabold"
-                >
-                  {paraAgregar.length
-                    ? `Agregar ${paraAgregar.length} ${paraAgregar.length === 1 ? "rutina" : "rutinas"}`
-                    : "Guardar pendientes y cerrar"}
-                  {conErrores.length && paraAgregar.length ? " (el resto queda pendiente)" : ""}
-                </button>
-              </div>
+              <button
+                aria-label="Cerrar"
+                onClick={() => setFilas(null)}
+                className="p-2 rounded-full btn-secondary shrink-0 self-start"
+              >
+                <X size={16} />
+              </button>
             </div>
-          </div>,
-          document.body,
-        )}
+            <div className="overflow-auto p-3 sm:p-5">
+              <table className="w-full text-[12px]">
+                <thead>
+                  <tr className="text-left text-[10px] uppercase tracking-[0.12em] text-tenue">
+                    <th className="p-2">Agregar</th>
+                    <th className="p-2">Fila</th>
+                    <th className="p-2">Competidor</th>
+                    <th className="p-2">Coreografía</th>
+                    <th className="p-2">Academia</th>
+                    <th className="p-2">Edad</th>
+                    <th className="p-2">Estilo</th>
+                    <th className="p-2">Modalidad</th>
+                    <th className="p-2">Estado</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {filas.map((fila) => (
+                    <tr className="border-t border-[var(--line)] align-top" key={fila.id}>
+                      <td className="p-2">
+                        <input
+                          type="checkbox"
+                          aria-label={`Agregar fila ${fila.numero}`}
+                          checked={fila.incluir && !fila.errores.length}
+                          disabled={fila.errores.length > 0}
+                          onChange={(e) =>
+                            setFilas((actuales) =>
+                              actuales.map((f) =>
+                                f.id === fila.id ? { ...f, incluir: e.target.checked } : f,
+                              ),
+                            )
+                          }
+                          className="h-4 w-4 accent-oro"
+                        />
+                      </td>
+                      <td className="p-2 text-tenue">{fila.numero}</td>
+                      <td className="p-2">{celdaEditable(fila, "competitor")}</td>
+                      <td className="p-2">{celdaEditable(fila, "choreo")}</td>
+                      <td className="p-2">{celdaEditable(fila, "academy")}</td>
+                      <td className="p-2">{celdaEditable(fila, "edad")}</td>
+                      <td className="p-2">{celdaEditable(fila, "estilo")}</td>
+                      <td className="p-2">{celdaEditable(fila, "modalidad")}</td>
+                      <td className="p-2 min-w-[180px]">
+                        {fila.errores.length ? (
+                          <span className="font-bold text-peligro">{fila.errores.join(" · ")}</span>
+                        ) : fila.aviso ? (
+                          <span className="font-bold text-oro">{fila.aviso}</span>
+                        ) : (
+                          <span className="font-bold" style={{ color: "rgb(var(--fg-exito))" }}>
+                            Lista
+                          </span>
+                        )}
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+            <div className="p-4 sm:p-5 border-t border-[var(--line)] flex flex-wrap justify-end gap-2">
+              <button
+                onClick={() => {
+                  setPendientes([]);
+                  guardarPendientes([]);
+                  setFilas(null);
+                }}
+                className="rounded-full btn-secondary px-5 py-3 text-[13px] font-bold"
+              >
+                Descartar todo
+              </button>
+              <button
+                onClick={agregar}
+                className="rounded-full btn-gold px-5 py-3 text-[13px] font-extrabold"
+              >
+                {paraAgregar.length
+                  ? `Agregar ${paraAgregar.length} ${paraAgregar.length === 1 ? "rutina" : "rutinas"}`
+                  : "Guardar pendientes y cerrar"}
+                {conErrores.length && paraAgregar.length ? " (el resto queda pendiente)" : ""}
+              </button>
+            </div>
+          </div>
+        </Dialogo>
+      )}
     </div>
   );
 }

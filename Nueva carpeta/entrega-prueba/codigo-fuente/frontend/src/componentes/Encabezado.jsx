@@ -40,11 +40,11 @@ export default function Encabezado() {
     setModoDia(siguiente);
   };
   return (
-    <div className="bg-[#080705] border-b border-[var(--line)]">
+    <div className="bg-fondo border-b border-[var(--line)]">
       <div>
         <div className="px-3 sm:px-5 lg:px-7 py-3 sm:py-4 flex items-center gap-3 sm:gap-4 min-w-0">
           <div
-            className="flex h-11 w-11 sm:h-[52px] sm:w-[52px] text-[18px] sm:text-[22px] shrink-0 items-center justify-center overflow-hidden rounded-[14px] sm:rounded-[18px] bg-[#171410] text-[#e9b84f] font-black shadow-[0_8px_24px_rgba(0,0,0,0.35)] font-display border border-[var(--line)]"
+            className="flex h-11 w-11 sm:h-[52px] sm:w-[52px] text-[18px] sm:text-[22px] shrink-0 items-center justify-center overflow-hidden rounded-[14px] sm:rounded-[18px] bg-panel text-oro font-black shadow-[0_8px_24px_rgba(0,0,0,0.35)] font-display border border-[var(--line)]"
             aria-label="Logo de la competencia"
           >
             {logoUrl ? <img src={logoUrl} alt="Logo" className="h-full w-full object-cover" /> : "MD"}
@@ -63,7 +63,7 @@ export default function Encabezado() {
           />
           <div className="min-w-0 flex-1">
             {evento.subtitle.trim() && (
-              <div className="text-[10px] sm:text-[11px] font-extrabold uppercase tracking-[0.28em] text-[#e9b84f] leading-tight truncate">
+              <div className="text-[10px] sm:text-[11px] font-extrabold uppercase tracking-[0.28em] text-oro leading-tight truncate">
                 {evento.subtitle}
               </div>
             )}
@@ -129,7 +129,7 @@ export default function Encabezado() {
           </div>
         </div>
         {errorPantallaCompleta && (
-          <p role="status" className="px-3 sm:px-5 lg:px-7 pb-2 text-sm text-[#e9b84f]">
+          <p role="status" className="px-3 sm:px-5 lg:px-7 pb-2 text-sm text-oro">
             {errorPantallaCompleta}
           </p>
         )}

@@ -1,4 +1,5 @@
 // Organizador: tabla en vivo, filtros, podio y cierre de categorías.
+import Dialogo from "../componentes/Dialogo.jsx";
 import { Download, Eye, Trophy, Megaphone, X } from "lucide-react";
 import { Fragment } from "react";
 import { estiloChip, estiloFiltro } from "../estilosEnLinea.js";
@@ -323,12 +324,12 @@ export default function Organizador() {
     return (
       <tr
         onClick={() => setRutinaDetalleId(rutina.id)}
-        className={`cursor-pointer transition ${rutinaDetalleId === rutina.id ? "bg-[#1a1711]" : "hover:bg-[#171410]"} ${saltada ? "border-[#e9b84f]" : "border-[var(--line)]/50"} border-b`}
+        className={`cursor-pointer transition ${rutinaDetalleId === rutina.id ? "bg-campo" : "hover:bg-panel"} ${saltada ? "border-oro" : "border-[var(--line)]/50"} border-b`}
         style={
           saltada
             ? {
-                boxShadow: "inset 0 0 0 2px #e9b84f",
-                background: "var(--bg-2a2315)",
+                boxShadow: "inset 0 0 0 2px rgb(var(--bd-oro))",
+                background: "rgb(var(--bg-realce))",
               }
             : undefined
         }
@@ -336,9 +337,21 @@ export default function Organizador() {
       >
         <td className="py-4 font-display font-black text-[16px]">{rutina.order}</td>
         <td className="py-4">
-          <p className="font-bold">{rutina.competitor}</p>
+          {/* La fila entera responde al clic; este botón da el mismo acceso con teclado. */}
+          <button
+            type="button"
+            onClick={(e) => {
+              e.stopPropagation();
+              setRutinaDetalleId(rutina.id);
+            }}
+            aria-pressed={rutinaDetalleId === rutina.id}
+            aria-label={`Ver detalle de ${rutina.competitor}`}
+            className="block text-left font-bold underline decoration-dotted underline-offset-4"
+          >
+            {rutina.competitor}
+          </button>
           {saltada && (
-            <span className="mt-1 inline-block rounded-full border border-[#e9b84f] bg-[#2a2315] px-2 py-0.5 text-[9px] font-extrabold tracking-widest text-[#e9b84f]">
+            <span className="mt-1 inline-block rounded-full border border-oro bg-realce px-2 py-0.5 text-[9px] font-extrabold tracking-widest text-oro">
               SALTEADA
             </span>
           )}
@@ -348,15 +361,13 @@ export default function Organizador() {
                 .filter((juez) => puntajes[juez.id]?.[rutina.id]?.outOfOrder)
                 .map((juez) => juez.name)
                 .join(", ")}`}
-              className="mt-1 inline-block rounded-full border border-[#a99c7e] bg-[#171410] px-2 py-0.5 text-[9px] font-extrabold tracking-widest text-[#d8cdae]"
+              className="mt-1 inline-block rounded-full border border-tenue bg-panel px-2 py-0.5 text-[9px] font-extrabold tracking-widest text-tinta-2"
             >
               FUERA DE ORDEN
             </span>
           )}
           {rutina.closed && (
-            <span className="chip bg-[#2a2315] text-[#e9b84f] border-[#2b2519] mt-1 inline-block">
-              Categoría cerrada
-            </span>
+            <span className="chip bg-realce text-oro border-suave mt-1 inline-block">Categoría cerrada</span>
           )}
         </td>
         <td className="py-4 text-[var(--muted)]">{rutina.choreo || "—"}</td>
@@ -379,9 +390,9 @@ export default function Organizador() {
             {calificaron}/{asignados}
             {" jueces"}
           </p>
-          <div className="mt-1.5 h-1.5 w-[110px] overflow-hidden rounded-full bg-[#2a2315]">
+          <div className="mt-1.5 h-1.5 w-[110px] overflow-hidden rounded-full bg-realce">
             <div
-              className="h-full rounded-full bg-[#e9b84f]"
+              className="h-full rounded-full bg-oro"
               style={{
                 width: `${progreso}%`,
               }}
@@ -391,19 +402,19 @@ export default function Organizador() {
             <p
               className="mt-1.5 text-[11px] font-extrabold"
               style={{
-                color: "var(--fg-7ed491)",
+                color: "rgb(var(--fg-exito))",
               }}
             >
               Completa
             </p>
           ) : (
-            <p className="mt-1.5 text-[11px] font-bold text-[#e9b84f]">
+            <p className="mt-1.5 text-[11px] font-bold text-oro">
               {"Falta: "}
               {faltantes.map((item) => item.name).join(", ") || "—"}
             </p>
           )}
           {juecesSinAudio(rutina).length > 0 && (
-            <p className="mt-1 text-[11px] font-bold text-[#a99c7e]">
+            <p className="mt-1 text-[11px] font-bold text-tenue">
               {"Sin audio: "}
               {juecesSinAudio(rutina)
                 .map((item) => item.name)
@@ -415,10 +426,10 @@ export default function Organizador() {
         <td className="py-4 font-display font-black text-[16px]">
           {fila.rank ? `${fila.rank}º` : "—"}
           {fila.rank && !completa && (
-            <span className="block font-body text-[10px] font-bold text-[#e9b84f]">provisional</span>
+            <span className="block font-body text-[10px] font-bold text-oro">provisional</span>
           )}
           {fila.rank && fila.tied && (
-            <span className="block font-body text-[10px] font-bold text-[#a99c7e]">empate</span>
+            <span className="block font-body text-[10px] font-bold text-tenue">empate</span>
           )}
         </td>
         <td onClick={(e) => e.stopPropagation()} className="py-4">
@@ -452,7 +463,7 @@ export default function Organizador() {
     <div className="space-y-6">
       <div className="flex flex-wrap justify-between gap-4 items-end">
         <div>
-          <p className="text-[11px] font-extrabold tracking-[0.28em] uppercase text-[#e9b84f]">
+          <p className="text-[11px] font-extrabold tracking-[0.28em] uppercase text-oro">
             Control en vivo · mesa organizadora
           </p>
           <h1 className="font-display text-[38px] sm:text-[48px] leading-[0.9] tracking-tight font-black mt-1">
@@ -501,13 +512,13 @@ export default function Organizador() {
       <ConflictosNotas />
       <div className="rounded-[20px] border border-[var(--line)] bg-[var(--card)] p-4 flex flex-wrap items-center justify-between gap-3">
         <p className="text-[14px]">
-          <span className="text-[11px] font-extrabold uppercase tracking-[0.14em] text-[#e9b84f] mr-2">
+          <span className="text-[11px] font-extrabold uppercase tracking-[0.14em] text-oro mr-2">
             En escena
           </span>
           {rutinaEnEscena ? (
             <b>{`N.º ${rutinaEnEscena.order} · ${rutinaEnEscena.competitor}${rutinaEnEscena.choreo ? ` «${rutinaEnEscena.choreo}»` : ""}`}</b>
           ) : (
-            <span className="text-[#a99c7e]">ninguna: los jueces siguen su orden</span>
+            <span className="text-tenue">ninguna: los jueces siguen su orden</span>
           )}
         </p>
         <div className="flex flex-wrap gap-2">
@@ -532,7 +543,7 @@ export default function Organizador() {
       {avisoFueraDeOrden && (
         <div
           role="alert"
-          className="rounded-[16px] border border-[#e9b84f] bg-[#2a2315] px-4 py-3 text-[13px] font-bold text-[#e9b84f]"
+          className="rounded-[16px] border border-oro bg-realce px-4 py-3 text-[13px] font-bold text-oro"
         >
           {avisoFueraDeOrden}
           {rutinasSaltadas.length > 1 && (
@@ -552,7 +563,7 @@ export default function Organizador() {
           {lideresPorCategoria.map((grupo) => (
             <div key={grupo.key}>
               <div className="flex flex-wrap items-center justify-between gap-2">
-                <p className="text-[12px] font-extrabold text-[#e9b84f]">{grupo.label}</p>
+                <p className="text-[12px] font-extrabold text-oro">{grupo.label}</p>
                 <button
                   onClick={() => mostrarGanadores(grupo.key)}
                   className="rounded-full btn-secondary px-3 py-1.5 text-[11px] font-bold flex items-center gap-1"
@@ -583,13 +594,13 @@ export default function Organizador() {
                   </div>
                 ))}
                 {grupo.filas.length === 0 && (
-                  <p className="text-[13px] font-bold text-[#a99c7e]">Todavía sin notas.</p>
+                  <p className="text-[13px] font-bold text-tenue">Todavía sin notas.</p>
                 )}
               </div>
             </div>
           ))}
           {lideresPorCategoria.length === 0 && (
-            <p className="text-[13px] font-bold text-[#a99c7e]">Sin rutinas en esta selección.</p>
+            <p className="text-[13px] font-bold text-tenue">Sin rutinas en esta selección.</p>
           )}
         </div>
       </div>
@@ -598,9 +609,9 @@ export default function Organizador() {
           <h2 className="font-display text-[18px] font-bold">
             Tabla en vivo · clic en una rutina para ver el detalle
           </h2>
-          <span className="pill bg-[#2a2315] border-[#2b2519] text-[#e9b84f]">Actualización instantánea</span>
+          <span className="pill bg-realce border-suave text-oro">Actualización instantánea</span>
         </div>
-        <div className="mt-5 rounded-[20px] border border-[var(--line)] bg-[#171410] p-4 sm:p-5">
+        <div className="mt-5 rounded-[20px] border border-[var(--line)] bg-panel p-4 sm:p-5">
           <label className="sr-only" htmlFor="org-search">
             Buscar en Organizador
           </label>
@@ -628,7 +639,7 @@ export default function Organizador() {
             <p className="text-[12px] font-bold">
               <span
                 style={{
-                  color: "var(--fg-7ed491)",
+                  color: "rgb(var(--fg-exito))",
                 }}
               >
                 {completasOrg}
@@ -637,7 +648,7 @@ export default function Organizador() {
               <span className="text-[var(--muted)]">·</span>{" "}
               <span
                 style={{
-                  color: "var(--fg-e9b84f)",
+                  color: "rgb(var(--fg-oro))",
                 }}
               >
                 {incompletasOrg}
@@ -645,7 +656,7 @@ export default function Organizador() {
               </span>
             </p>
           </div>
-          <p className="mt-5 text-[10px] font-extrabold uppercase tracking-[0.28em] text-[#e9b84f]">
+          <p className="mt-5 text-[10px] font-extrabold uppercase tracking-[0.28em] text-oro">
             Filtros por categoría · se combinan entre sí
           </p>
           <div className="grid gap-4 mt-3 sm:grid-cols-3">
@@ -731,13 +742,13 @@ export default function Organizador() {
             </button>
             <button
               onClick={limpiarFiltrosOrg}
-              className="rounded-full px-4 py-2 text-[12px] font-bold text-[#e9b84f] hover:bg-[#2a2315]"
+              className="rounded-full px-4 py-2 text-[12px] font-bold text-oro hover:bg-realce"
             >
               Limpiar filtros
             </button>
           </div>
           {hayFiltrosOrg && (
-            <p role="status" className="mt-3 text-[12px] font-bold text-[#e9b84f]">
+            <p role="status" className="mt-3 text-[12px] font-bold text-oro">
               {"Selección activa: "}
               {descripcionFiltrosOrg}
               {" · "}
@@ -746,13 +757,13 @@ export default function Organizador() {
             </p>
           )}
           {ordenOrganizador === "Categoría" && (
-            <p role="status" className="mt-3 text-[12px] font-bold text-[#a99c7e]">
+            <p role="status" className="mt-3 text-[12px] font-bold text-tenue">
               {"Agrupado por Edad > Estilo > Modalidad. El número de orden de cada rutina no cambia."}
             </p>
           )}
         </div>
         {filasOrganizador.length === 0 ? (
-          <div className="mt-6 rounded-[18px] border border-[var(--line)] bg-[#171410] p-6 text-center">
+          <div className="mt-6 rounded-[18px] border border-[var(--line)] bg-panel p-6 text-center">
             <p className="font-bold text-[14px]">Sin resultados para estos filtros</p>
             <button
               onClick={limpiarFiltrosOrg}
@@ -799,10 +810,10 @@ export default function Organizador() {
                 {ordenOrganizador === "Categoría"
                   ? gruposOrganizador.map((seccion) => (
                       <Fragment key={seccion.label}>
-                        <tr className="bg-[#2a2315]">
+                        <tr className="bg-realce">
                           <td
                             colSpan={9}
-                            className="py-3 px-3 text-center text-[12px] font-extrabold uppercase tracking-[0.22em] text-[#e9b84f]"
+                            className="py-3 px-3 text-center text-[12px] font-extrabold uppercase tracking-[0.22em] text-oro"
                           >
                             {"— "}
                             {seccion.label}
@@ -828,33 +839,33 @@ export default function Organizador() {
         </p>
       </section>
       <div>
-        <section className="rounded-[24px] bg-[#0e0c09] text-[#ddd2b8] p-6 sm:p-7 shadow-[var(--shadow-soft)] border border-[var(--line)]">
+        <section className="rounded-[24px] bg-tarjeta text-tinta p-6 sm:p-7 shadow-[var(--shadow-soft)] border border-[var(--line)]">
           <h2 className="font-display text-[20px] font-bold tracking-tight">
             {"Detalle · "}
             {ranking.find((fila) => fila.routine.id === rutinaDetalleId)?.routine.name}
           </h2>
-          <p className="text-[#a99c7e] text-[12px] mt-1">
+          <p className="text-tenue text-[12px] mt-1">
             Desglose por juez × criterio. La puntuación ciega solo se revela acá, en mesa.
           </p>
           <div className="overflow-x-auto mt-5">
             <table className="w-full min-w-[520px] text-[13px]">
               <thead>
                 <tr className="text-left border-b border-[var(--line)]">
-                  <th className="py-3 text-[10px] font-extrabold uppercase tracking-[0.14em] text-[#a99c7e]">
+                  <th className="py-3 text-[10px] font-extrabold uppercase tracking-[0.14em] text-tenue">
                     Juez
                   </th>
                   {criterios.map((criterio) => (
                     <th
-                      className="py-3 text-[10px] font-extrabold uppercase tracking-[0.14em] text-[#a99c7e]"
+                      className="py-3 text-[10px] font-extrabold uppercase tracking-[0.14em] text-tenue"
                       key={criterio.id}
                     >
                       {criterio.name}
-                      <span className="block text-[10px] font-normal text-[#6d6350] normal-case tracking-normal">
+                      <span className="block text-[10px] font-normal text-apagado normal-case tracking-normal">
                         {Math.round(pesoPorcentual(criterio, criterios))} %
                       </span>
                     </th>
                   ))}
-                  <th className="py-3 text-[10px] font-extrabold uppercase tracking-[0.14em] text-[#a99c7e]">
+                  <th className="py-3 text-[10px] font-extrabold uppercase tracking-[0.14em] text-tenue">
                     Devolución de voz
                   </th>
                 </tr>
@@ -867,7 +878,7 @@ export default function Organizador() {
                       <td className="py-3 font-bold">
                         {juez.name}
                         {juez.retired && (
-                          <span className="block text-[10px] font-normal text-[#a99c7e]">retirado</span>
+                          <span className="block text-[10px] font-normal text-tenue">retirado</span>
                         )}
                       </td>
                       {criterios.map((criterio) => (
@@ -877,14 +888,14 @@ export default function Organizador() {
                               {Number(nota.values[criterio.id] ?? 0).toFixed(criterio.decimals ? 1 : 0)}
                             </b>
                           ) : (
-                            <span className="text-[#6d6350]">—</span>
+                            <span className="text-apagado">—</span>
                           )}
                         </td>
                       ))}
-                      <td className="py-2 text-[11px] text-[#a99c7e] min-w-[220px]">
+                      <td className="py-2 text-[11px] text-tenue min-w-[220px]">
                         {(() => {
                           const audio = audioDe(rutinaDetalleId, juez.id);
-                          if (!audio) return nota ? <b className="text-[#e9b84f]">Sin audio</b> : "—";
+                          if (!audio) return nota ? <b className="text-oro">Sin audio</b> : "—";
                           if (!audio.complete)
                             return `Llegando… ${audio.chunks} ${audio.chunks === 1 ? "parte" : "partes"} (${formatearDuracion(audio.seconds)})`;
                           return (
@@ -925,13 +936,12 @@ export default function Organizador() {
           </div>
         </section>
         {rutinaEditando && (
-          <div
-            className="fixed inset-0 z-50 flex items-end sm:items-center justify-center bg-black/60 p-4 backdrop-blur-sm"
-            role="dialog"
-            aria-modal="true"
+          <Dialogo
+            onCerrar={() => setRutinaEditando(null)}
             aria-label="Editar participante"
+            className="fixed inset-0 z-50 flex items-end sm:items-center justify-center bg-black/60 p-4 backdrop-blur-sm"
           >
-            <div className="w-full max-w-lg max-h-[92vh] overflow-y-auto rounded-[24px] bg-[#0e0c09] p-6 sm:p-7 shadow-2xl border border-[var(--line)]">
+            <div className="w-full max-w-lg max-h-[92vh] overflow-y-auto rounded-[24px] bg-tarjeta p-6 sm:p-7 shadow-2xl border border-[var(--line)]">
               <div className="flex justify-between items-start gap-3">
                 <h3 className="font-display text-[22px] font-black">Editar participante</h3>
                 <button
@@ -944,10 +954,14 @@ export default function Organizador() {
               </div>
               <div className="grid sm:grid-cols-2 gap-3 mt-5">
                 <div>
-                  <label className="text-[10px] font-extrabold uppercase tracking-[0.14em] text-[#e9b84f]">
+                  <label
+                    htmlFor="org-editar-nombre-del-competidor"
+                    className="text-[10px] font-extrabold uppercase tracking-[0.14em] text-oro"
+                  >
                     Nombre del competidor *
                   </label>
                   <input
+                    id="org-editar-nombre-del-competidor"
                     value={formEdicion.competitor}
                     onChange={(e) =>
                       setFormEdicion({
@@ -959,10 +973,14 @@ export default function Organizador() {
                   />
                 </div>
                 <div>
-                  <label className="text-[10px] font-extrabold uppercase tracking-[0.14em] text-[#e9b84f]">
+                  <label
+                    htmlFor="org-editar-nombre-de-la-coreo"
+                    className="text-[10px] font-extrabold uppercase tracking-[0.14em] text-oro"
+                  >
                     Nombre de la coreo (opcional)
                   </label>
                   <input
+                    id="org-editar-nombre-de-la-coreo"
                     value={formEdicion.choreo}
                     onChange={(e) =>
                       setFormEdicion({
@@ -974,10 +992,14 @@ export default function Organizador() {
                   />
                 </div>
                 <div>
-                  <label className="text-[10px] font-extrabold uppercase tracking-[0.14em] text-[#e9b84f]">
+                  <label
+                    htmlFor="org-editar-academia"
+                    className="text-[10px] font-extrabold uppercase tracking-[0.14em] text-oro"
+                  >
                     Academia
                   </label>
                   <input
+                    id="org-editar-academia"
                     value={formEdicion.academy}
                     onChange={(e) =>
                       setFormEdicion({
@@ -989,10 +1011,14 @@ export default function Organizador() {
                   />
                 </div>
                 <div>
-                  <label className="text-[10px] font-extrabold uppercase tracking-[0.14em] text-[#e9b84f]">
+                  <label
+                    htmlFor="org-editar-orden"
+                    className="text-[10px] font-extrabold uppercase tracking-[0.14em] text-oro"
+                  >
                     Orden
                   </label>
                   <input
+                    id="org-editar-orden"
                     type="number"
                     min={1}
                     max={rutinas.length}
@@ -1007,10 +1033,14 @@ export default function Organizador() {
                   />
                 </div>
                 <div>
-                  <label className="text-[10px] font-extrabold uppercase tracking-[0.14em] text-[#e9b84f]">
+                  <label
+                    htmlFor="org-editar-edad"
+                    className="text-[10px] font-extrabold uppercase tracking-[0.14em] text-oro"
+                  >
                     Edad
                   </label>
                   <select
+                    id="org-editar-edad"
                     value={formEdicion.edad}
                     onChange={(e) =>
                       setFormEdicion({
@@ -1026,10 +1056,14 @@ export default function Organizador() {
                   </select>
                 </div>
                 <div>
-                  <label className="text-[10px] font-extrabold uppercase tracking-[0.14em] text-[#e9b84f]">
+                  <label
+                    htmlFor="org-editar-estilo"
+                    className="text-[10px] font-extrabold uppercase tracking-[0.14em] text-oro"
+                  >
                     Estilo
                   </label>
                   <select
+                    id="org-editar-estilo"
                     value={formEdicion.estilo}
                     onChange={(e) =>
                       setFormEdicion({
@@ -1045,10 +1079,14 @@ export default function Organizador() {
                   </select>
                 </div>
                 <div className="sm:col-span-2">
-                  <label className="text-[10px] font-extrabold uppercase tracking-[0.14em] text-[#e9b84f]">
+                  <label
+                    htmlFor="org-editar-modalidad"
+                    className="text-[10px] font-extrabold uppercase tracking-[0.14em] text-oro"
+                  >
                     Modalidad
                   </label>
                   <select
+                    id="org-editar-modalidad"
                     value={formEdicion.modalidad}
                     onChange={(e) =>
                       setFormEdicion({
@@ -1065,7 +1103,7 @@ export default function Organizador() {
                 </div>
               </div>
               {errorEdicion && (
-                <p role="alert" className="mt-3 text-[13px] font-bold text-[#e9b84f]">
+                <p role="alert" className="mt-3 text-[13px] font-bold text-oro">
                   {errorEdicion}
                 </p>
               )}
@@ -1084,7 +1122,7 @@ export default function Organizador() {
                 </button>
               </div>
             </div>
-          </div>
+          </Dialogo>
         )}
       </div>
     </div>

@@ -39,24 +39,24 @@ export default function ConflictosNotas() {
   return (
     <section
       role="alert"
-      className="rounded-[24px] border border-[#e07a5f] bg-[#171410] p-5 sm:p-6 shadow-[var(--shadow-soft)]"
+      className="rounded-[24px] border border-peligro bg-panel p-5 sm:p-6 shadow-[var(--shadow-soft)]"
     >
       <h2 className="font-display text-[20px] font-bold flex items-center gap-2">
-        <AlertTriangle size={20} className="text-[#e07a5f]" />
+        <AlertTriangle size={20} className="text-peligro" />
         {conflictos.length === 1 ? " 1 nota en conflicto" : ` ${conflictos.length} notas en conflicto`}
       </h2>
-      <p className="text-[13px] text-[#a99c7e] mt-1">
+      <p className="text-[13px] text-tenue mt-1">
         Una tablet mandó, después de recuperar la conexión, una nota distinta de la que había cargado la mesa.
         Mientras tanto vale la de la mesa. Compará y elegí.
       </p>
-      {error && <p className="mt-2 text-[13px] font-bold text-[#e07a5f]">{error}</p>}
+      {error && <p className="mt-2 text-[13px] font-bold text-peligro">{error}</p>}
       <div className="mt-4 space-y-4">
         {conflictos.map((conflicto) => {
           const juez = jueces.find((j) => j.id === conflicto.judge_id);
           const rutina = rutinas.find((r) => r.id === conflicto.routine_id);
           const mesa = puntajes[conflicto.judge_id]?.[conflicto.routine_id]?.values || {};
           return (
-            <div className="rounded-[18px] border border-[var(--line)] bg-[#0e0c09] p-4" key={conflicto.id}>
+            <div className="rounded-[18px] border border-[var(--line)] bg-tarjeta p-4" key={conflicto.id}>
               <p className="font-bold">
                 {juez?.name || "Juez"}
                 {" · "}
@@ -64,7 +64,7 @@ export default function ConflictosNotas() {
               </p>
               <table className="mt-3 text-[13px] w-full max-w-[520px]">
                 <thead>
-                  <tr className="text-left text-[10px] uppercase tracking-[0.12em] text-[#a99c7e]">
+                  <tr className="text-left text-[10px] uppercase tracking-[0.12em] text-tenue">
                     <th className="py-1">Criterio</th>
                     <th className="py-1">Mesa (vale ahora)</th>
                     <th className="py-1">Tablet</th>
@@ -77,7 +77,7 @@ export default function ConflictosNotas() {
                       <tr className="border-t border-[var(--line)]" key={criterio.id}>
                         <td className="py-1.5">{criterio.name}</td>
                         <td className="py-1.5 font-display font-black">{mesa[criterio.id] ?? "—"}</td>
-                        <td className={`py-1.5 font-display font-black ${distinta ? "text-[#e9b84f]" : ""}`}>
+                        <td className={`py-1.5 font-display font-black ${distinta ? "text-oro" : ""}`}>
                           {conflicto.values[criterio.id] ?? "—"}
                         </td>
                       </tr>

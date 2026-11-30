@@ -46,7 +46,7 @@ export default function AccesoMesa() {
   return (
     <section className="rounded-[24px] bg-[var(--card)] p-6 sm:p-7 border border-[var(--line)] shadow-[var(--shadow-soft)]">
       <h2 className="font-display text-[22px] font-bold tracking-tight flex items-center gap-2">
-        <KeyRound size={20} className="text-[#e9b84f]" />
+        <KeyRound size={20} className="text-oro" />
         {" Usar la mesa desde otro dispositivo"}
       </h2>
       <p className="text-[13px] text-[var(--muted)] mt-1 max-w-[720px]">
@@ -56,12 +56,12 @@ export default function AccesoMesa() {
         {sesion.local && hostLan && (
           <>
             {" Dirección: "}
-            <code className="text-[#d8cdae]">{`http://${hostLan}/`}</code>
+            <code className="text-tinta-2">{`http://${hostLan}/`}</code>
           </>
         )}
       </p>
       {sesion.local && !sesion.pinConfigurado && (
-        <p className="mt-3 text-[13px] font-bold text-[#e9b84f]">
+        <p className="mt-3 text-[13px] font-bold text-oro">
           Sin PIN configurado: por ahora la mesa solo funciona desde esta computadora.
         </p>
       )}
@@ -95,13 +95,13 @@ export default function AccesoMesa() {
         )}
       </div>
       {sesion.pinConfigurado && (
-        <p className="mt-2 text-[12px] text-[#a99c7e]">
+        <p className="mt-2 text-[12px] text-tenue">
           Cambiar el PIN cierra la sesión de todos los otros dispositivos. Si lo olvidás, cambialo desde esta
           computadora: no se borran notas ni configuración.
         </p>
       )}
       {error && (
-        <p role="alert" className="mt-2 text-[13px] font-bold text-[#e07a5f]">
+        <p role="alert" className="mt-2 text-[13px] font-bold text-peligro">
           {error}
         </p>
       )}

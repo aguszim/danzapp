@@ -1,5 +1,6 @@
 // Planilla del juez: en la computadora del organizador ("Vista Juez") y en la tablet (/juez/<código>).
 // El juez recorre las rutinas en orden, pone una nota por criterio y la envía.
+import Dialogo from "../componentes/Dialogo.jsx";
 import { ChevronLeft, ChevronRight, Lock, Mic, Pause, Play, Search, Square, Volume2, X } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import { escucharSubidas } from "../subidaAudio.js";
@@ -274,16 +275,20 @@ export default function PlanillaJuez() {
   return (
     <div className="w-full">
       <div className="w-full flex flex-wrap items-center justify-between gap-3">
-        <span className="text-[11px] font-extrabold tracking-[0.14em] uppercase text-[#e9b84f]">
+        <span className="text-[11px] font-extrabold tracking-[0.14em] uppercase text-oro">
           Planilla del juez
         </span>
       </div>
       <div className="mt-4 w-full">
         <div className="w-full">
-          <label className="text-[11px] font-extrabold uppercase tracking-[0.14em] text-[var(--muted)]">
+          <label
+            htmlFor="planilla-soy-el-juez"
+            className="text-[11px] font-extrabold uppercase tracking-[0.14em] text-[var(--muted)]"
+          >
             Soy el Juez:
           </label>
           <select
+            id="planilla-soy-el-juez"
             disabled={Boolean(codigoJuez)}
             value={juezSeleccionadoId}
             onChange={(e) => {
@@ -305,7 +310,7 @@ export default function PlanillaJuez() {
           {notasPendientes.pendientes.length > 0 && (
             <p
               role="status"
-              className="mt-3 rounded-[14px] border border-[#e9b84f] bg-[#2a2315] px-4 py-3 text-[13px] font-bold text-[#e9b84f]"
+              className="mt-3 rounded-[14px] border border-oro bg-realce px-4 py-3 text-[13px] font-bold text-oro"
             >
               {notasPendientes.pendientes.length === 1
                 ? "1 nota guardada en la tablet, esperando conexión para enviarse."
@@ -315,14 +320,14 @@ export default function PlanillaJuez() {
           {problemasPendientes.length > 0 && (
             <div
               role="alert"
-              className="mt-3 rounded-[14px] border border-[#e07a5f] bg-[#2a2315] px-4 py-3 text-[13px] font-bold text-[#e9b84f]"
+              className="mt-3 rounded-[14px] border border-peligro bg-realce px-4 py-3 text-[13px] font-bold text-oro"
             >
               <div className="flex items-start justify-between gap-2">
                 <p>La mesa no aceptó estas notas guardadas sin conexión. Avisale al organizador:</p>
                 <button
                   aria-label="Cerrar aviso"
                   onClick={notasPendientes.descartarProblemas}
-                  className="p-1 rounded-full hover:bg-[#171410] shrink-0"
+                  className="p-1 rounded-full hover:bg-panel shrink-0"
                 >
                   <X size={14} />
                 </button>
@@ -339,7 +344,7 @@ export default function PlanillaJuez() {
               <label htmlFor="buscar-rutina" className="sr-only">
                 Buscar rutina
               </label>
-              <Search size={16} className="absolute left-4 top-1/2 -translate-y-1/2 text-[#a99c7e]" />
+              <Search size={16} className="absolute left-4 top-1/2 -translate-y-1/2 text-tenue" />
               <input
                 id="buscar-rutina"
                 type="search"
@@ -349,22 +354,22 @@ export default function PlanillaJuez() {
                 className="input-warm w-full pl-11 pr-4 py-3 text-[14px]"
               />
               {textoBusqueda && (
-                <div className="absolute z-30 left-0 right-0 mt-1 rounded-[16px] border border-[var(--line)] bg-[#12100c] shadow-2xl overflow-hidden">
+                <div className="absolute z-30 left-0 right-0 mt-1 rounded-[16px] border border-[var(--line)] bg-hondo shadow-2xl overflow-hidden">
                   {resultadosBusqueda.map((rutina) => (
                     <button
                       onClick={() => irARutina(rutina)}
-                      className="w-full text-left px-4 py-3 border-b border-[var(--line)] hover:bg-[#2a2315] flex justify-between gap-3"
+                      className="w-full text-left px-4 py-3 border-b border-[var(--line)] hover:bg-realce flex justify-between gap-3"
                       key={rutina.id}
                     >
                       <span className="min-w-0">
                         <b>{`N.º ${rutina.order} · ${rutina.competitor}`}</b>
-                        <span className="block text-[12px] text-[#a99c7e] truncate">
+                        <span className="block text-[12px] text-tenue truncate">
                           {[rutina.choreo && `«${rutina.choreo}»`, rutina.academy]
                             .filter(Boolean)
                             .join(" · ")}
                         </span>
                       </span>
-                      <span className="text-[11px] font-extrabold shrink-0 text-[#e9b84f]">
+                      <span className="text-[11px] font-extrabold shrink-0 text-oro">
                         {rutina.closed
                           ? "Cerrada"
                           : juezActual && puntajes[juezActual.id]?.[rutina.id]
@@ -374,7 +379,7 @@ export default function PlanillaJuez() {
                     </button>
                   ))}
                   {resultadosBusqueda.length === 0 && (
-                    <p className="px-4 py-3 text-[13px] text-[#a99c7e]">No hay rutinas con ese texto.</p>
+                    <p className="px-4 py-3 text-[13px] text-tenue">No hay rutinas con ese texto.</p>
                   )}
                 </div>
               )}
@@ -383,10 +388,10 @@ export default function PlanillaJuez() {
           {rutinasCalificadasPorJuez >= rutinasOrdenadas.length &&
           rutinasOrdenadas.length > 0 &&
           !revisarTodo ? (
-            <div className="mt-6 rounded-[20px] bg-[#171410] border border-[var(--line)] p-6 text-center">
+            <div className="mt-6 rounded-[20px] bg-panel border border-[var(--line)] p-6 text-center">
               <div className="text-[48px]">🏆</div>
               <h2 className="font-display text-[22px] font-black mt-2">¡Completaste todas las rutinas!</h2>
-              <p className="text-[13px] text-[#e9b84f] mt-1">
+              <p className="text-[13px] text-oro mt-1">
                 {"Gracias, "}
                 {juezActual?.name}. Tu puntaje quedó guardado.
               </p>
@@ -401,51 +406,47 @@ export default function PlanillaJuez() {
               </button>
             </div>
           ) : rutinasOrdenadas.length === 0 ? (
-            <div className="mt-6 rounded-[20px] bg-[#2a2315] border border-[#2b2519] p-6 text-center font-bold text-[#e9b84f]">
+            <div className="mt-6 rounded-[20px] bg-realce border border-suave p-6 text-center font-bold text-oro">
               Aún no hay rutinas. Agregalas en Configuración.
             </div>
           ) : (
             rutinaActual && (
               <>
-                <div className="mt-5 rounded-[22px] bg-[#171410] text-[#ddd2b8] p-5 border border-[var(--line)]">
+                <div className="mt-5 rounded-[22px] bg-panel text-tinta p-5 border border-[var(--line)]">
                   <div className="flex justify-between text-[10px] font-extrabold tracking-[0.12em] uppercase">
-                    <span className="text-[#e9b84f]">
+                    <span className="text-oro">
                       {"Rutina "}
                       {indiceRutina + 1}
                       {" de "}
                       {rutinasOrdenadas.length}
                     </span>
-                    <span className={puntajeGuardado ? "text-[#e9b84f]" : "text-[#a99c7e]"}>
+                    <span className={puntajeGuardado ? "text-oro" : "text-tenue"}>
                       {rutinaActual.id === enEscenaId && (
-                        <span className="text-[#f7d67f] mr-2">● En escena</span>
+                        <span className="text-oro-claro mr-2">● En escena</span>
                       )}
                       {puntajeGuardado ? "✓ Ya calificada" : "● Por calificar"}
                     </span>
                   </div>
-                  <p className="mt-3 text-[11px] font-extrabold uppercase tracking-[0.14em] text-[#a99c7e]">
+                  <p className="mt-3 text-[11px] font-extrabold uppercase tracking-[0.14em] text-tenue">
                     {"N.º "}
                     {rutinaActual.order}
                   </p>
                   <h2 className="font-display text-[30px] mt-1 leading-[0.95] font-black tracking-tight">
                     {rutinaActual.competitor}
                   </h2>
-                  <p className="text-[#a99c7e] text-[13px] mt-1">
+                  <p className="text-tenue text-[13px] mt-1">
                     {[rutinaActual.choreo && `«${rutinaActual.choreo}»`, rutinaActual.academy]
                       .filter(Boolean)
                       .join(" · ")}
                   </p>
                   <div className="flex flex-wrap gap-1.5 mt-3">
-                    <span className="chip bg-[#2a2315] text-[#d8cdae] border-[#2b2519]">
-                      {rutinaActual.edad}
-                    </span>
+                    <span className="chip bg-realce text-tinta-2 border-suave">{rutinaActual.edad}</span>
                     <span className="chip btn-gold border-transparent">{rutinaActual.estilo}</span>
-                    <span className="chip bg-[#2a2315] text-[#d8cdae] border-[#2b2519]">
-                      {rutinaActual.modalidad}
-                    </span>
+                    <span className="chip bg-realce text-tinta-2 border-suave">{rutinaActual.modalidad}</span>
                   </div>
-                  <div className="h-1.5 bg-[#2a2315] rounded-full mt-5 overflow-hidden">
+                  <div className="h-1.5 bg-realce rounded-full mt-5 overflow-hidden">
                     <div
-                      className="h-full bg-[#e9b84f] transition-all"
+                      className="h-full bg-oro transition-all"
                       style={{
                         width: `${((indiceRutina + 1) / rutinasOrdenadas.length) * 100}%`,
                       }}
@@ -473,7 +474,7 @@ export default function PlanillaJuez() {
                 {avisoEscena && avisoEscena.id !== rutinaActual.id && (
                   <div
                     role="alert"
-                    className="mt-3 flex flex-wrap items-center justify-between gap-2 rounded-[14px] border border-[#f7d67f] bg-[#2a2315] px-4 py-3 text-[13px] font-bold text-[#f7d67f]"
+                    className="mt-3 flex flex-wrap items-center justify-between gap-2 rounded-[14px] border border-oro-claro bg-realce px-4 py-3 text-[13px] font-bold text-oro-claro"
                   >
                     <span>{`La mesa envió a escena N.º ${avisoEscena.order} ${avisoEscena.competitor}. Terminá esta cuando quieras.`}</span>
                     <span className="flex gap-2">
@@ -499,7 +500,7 @@ export default function PlanillaJuez() {
                 {fueraDeOrden && (
                   <div
                     role="status"
-                    className="mt-3 flex flex-wrap items-center justify-between gap-2 rounded-[14px] border border-[#e9b84f] bg-[#2a2315] px-4 py-3 text-[13px] font-bold text-[#e9b84f]"
+                    className="mt-3 flex flex-wrap items-center justify-between gap-2 rounded-[14px] border border-oro bg-realce px-4 py-3 text-[13px] font-bold text-oro"
                   >
                     <span>
                       {`Fuera de orden: tu próxima en la lista es N.º ${rutinaEsperada.order} (${rutinaEsperada.competitor}). Podés calificar esta igual.`}
@@ -523,14 +524,14 @@ export default function PlanillaJuez() {
                       return (
                         <div key={criterio.id}>
                           <div className="flex justify-between items-baseline">
-                            <label className="font-display font-bold text-[16px]">{criterio.name}</label>
+                            <span className="font-display font-bold text-[16px]">{criterio.name}</span>
                             <span className="text-[10px] font-extrabold uppercase tracking-widest text-[var(--muted)]">
                               Peso {Math.round(pesoPorcentual(criterio, criterios))} %{" · "}
                               {criterio.min}–{criterio.max}
                             </span>
                           </div>
                           {sinNota && (
-                            <p className="mt-1 text-[11px] font-bold text-[#e9b84f]">
+                            <p className="mt-1 text-[11px] font-bold text-oro">
                               Sin nota: tocá o deslizá la barra
                             </p>
                           )}
@@ -575,21 +576,21 @@ export default function PlanillaJuez() {
                   {
                     <section
                       aria-label="Devolución por voz"
-                      className="mt-7 lg:mt-6 min-w-0 rounded-[20px] border border-[var(--line)] bg-[#171410] p-4 sm:p-5 lg:p-6"
+                      className="mt-7 lg:mt-6 min-w-0 rounded-[20px] border border-[var(--line)] bg-panel p-4 sm:p-5 lg:p-6"
                     >
                       <div className="flex items-center justify-between gap-2">
                         <h3 className="flex items-center gap-2 font-display text-[17px] font-bold">
-                          <Volume2 size={18} className="text-[#e9b84f]" />
+                          <Volume2 size={18} className="text-oro" />
                           {" Devolución por voz"}
                         </h3>
                         <span
                           aria-live="polite"
-                          className={`rounded-full px-3 py-1 text-[11px] font-extrabold ${estadoGrabacion === "recording" ? "bg-[#e9b84f] text-[#12100c]" : estadoGrabacion === "ready" ? "bg-[#1f2d22] text-[#7ed491]" : "bg-[#2a2315] text-[#e9b84f]"}`}
+                          className={`rounded-full px-3 py-1 text-[11px] font-extrabold ${estadoGrabacion === "recording" ? "bg-oro text-sobre-oro" : estadoGrabacion === "ready" ? "bg-exito-fondo text-exito" : "bg-realce text-oro"}`}
                         >
                           {textoEstadoGrabacion}
                         </span>
                       </div>
-                      <p className="mt-1 text-[12px] text-[#a99c7e]">
+                      <p className="mt-1 text-[12px] text-tenue">
                         {"Grabá tu devolución para "}
                         {rutinaActual.competitor}. Cortar pausa el mismo archivo; reanudar sigue grabando en
                         ese mismo archivo.
@@ -598,7 +599,7 @@ export default function PlanillaJuez() {
                         <div className="flex h-10 items-end gap-1" aria-hidden="true">
                           {[14, 22, 10, 28, 18, 32, 12, 24, 16, 30, 20, 26].map((item, indice) => (
                             <span
-                              className={`w-1.5 rounded-full ${estadoGrabacion === "recording" ? "bg-[#e9b84f] animate-pulse" : "bg-[#2a2315]"}`}
+                              className={`w-1.5 rounded-full ${estadoGrabacion === "recording" ? "bg-oro animate-pulse" : "bg-realce"}`}
                               style={{
                                 height:
                                   estadoGrabacion === "recording"
@@ -610,7 +611,7 @@ export default function PlanillaJuez() {
                           ))}
                         </div>
                         <p
-                          className="font-display text-[28px] font-black tabular-nums text-[#e9b84f]"
+                          className="font-display text-[28px] font-black tabular-nums text-oro"
                           aria-label={`Duración ${duracion}`}
                         >
                           {duracion}
@@ -619,7 +620,7 @@ export default function PlanillaJuez() {
                       {errorGrabacion && (
                         <p
                           role="alert"
-                          className="mt-3 rounded-[12px] border border-[#2b2519] bg-[#2a2315] px-3 py-2 text-[12px] font-bold text-[#e9b84f]"
+                          className="mt-3 rounded-[12px] border border-suave bg-realce px-3 py-2 text-[12px] font-bold text-oro"
                         >
                           {errorGrabacion}
                         </p>
@@ -643,7 +644,7 @@ export default function PlanillaJuez() {
                           </button>
                           <button
                             onClick={detenerGrabacion}
-                            className="flex items-center justify-center gap-2 rounded-full bg-[#e9b84f] py-3.5 text-[13px] font-extrabold text-[#12100c]"
+                            className="flex items-center justify-center gap-2 rounded-full bg-oro py-3.5 text-[13px] font-extrabold text-sobre-oro"
                           >
                             <Square size={15} />
                             {" ■ Detener"}
@@ -669,7 +670,7 @@ export default function PlanillaJuez() {
                       ) : (
                         <div className="mt-4 space-y-3">
                           {audioUrl && (
-                            <audio controls={true} src={audioUrl} className="w-full accent-[#e9b84f]">
+                            <audio controls={true} src={audioUrl} className="w-full accent-oro">
                               <track kind="captions" />
                             </audio>
                           )}
@@ -693,12 +694,12 @@ export default function PlanillaJuez() {
                         {`La grabación se envía a la mesa mientras grabás, en partes de 5 segundos; si se corta el Wi-Fi, se reenvía sola. Máximo ${duracionMaxima}.`}
                       </p>
                       {partesPendientes > 0 && (
-                        <p role="status" className="mt-2 text-[12px] font-bold text-[#e9b84f]">
+                        <p role="status" className="mt-2 text-[12px] font-bold text-oro">
                           {`Enviando audio a la mesa: ${partesPendientes} ${partesPendientes === 1 ? "parte pendiente" : "partes pendientes"}.`}
                         </p>
                       )}
                       {erroresAudio.length > 0 && (
-                        <p role="alert" className="mt-2 text-[12px] font-bold text-[#e07a5f]">
+                        <p role="alert" className="mt-2 text-[12px] font-bold text-peligro">
                           {erroresAudio.at(-1).texto}
                         </p>
                       )}
@@ -706,21 +707,20 @@ export default function PlanillaJuez() {
                   }
                 </div>
                 {bloqueadaPorMesa && (
-                  <div
-                    className="fixed inset-0 z-[80] flex items-center justify-center bg-black/75 p-4 backdrop-blur-sm"
-                    role="alertdialog"
-                    aria-modal="true"
+                  <Dialogo
+                    rol="alertdialog"
                     aria-label="La mesa está cargando tu nota"
+                    className="fixed inset-0 z-[80] flex items-center justify-center bg-black/75 p-4 backdrop-blur-sm"
                   >
-                    <div className="w-full max-w-md rounded-[24px] bg-[#0e0c09] p-7 border border-[#f7d67f] text-center shadow-2xl">
-                      <Lock size={36} className="mx-auto text-[#f7d67f]" />
-                      <h2 className="font-display text-[24px] font-black mt-4 text-white">
+                    <div className="w-full max-w-md max-h-[92vh] overflow-y-auto rounded-[24px] bg-tarjeta p-7 border border-oro-claro text-center shadow-2xl">
+                      <Lock size={36} className="mx-auto text-oro-claro" />
+                      <h2 className="font-display text-[24px] font-black mt-4 text-tinta">
                         La mesa está cargando tu nota
                       </h2>
-                      <p className="text-[15px] text-[#d8cdae] mt-3 leading-relaxed">
+                      <p className="text-[15px] text-tinta-2 mt-3 leading-relaxed">
                         {`El organizador está cargando la calificación de N.º ${rutinaActual.order} ${rutinaActual.competitor} en tu nombre. Mientras tanto esta rutina queda bloqueada en tu tablet para que no haya dos notas distintas.`}
                       </p>
-                      <p className="text-[13px] text-[#a99c7e] mt-3">
+                      <p className="text-[13px] text-tenue mt-3">
                         Se desbloquea sola cuando la mesa termine. Si creés que es un error, avisale al
                         organizador.
                       </p>
@@ -733,52 +733,51 @@ export default function PlanillaJuez() {
                         </button>
                       )}
                     </div>
-                  </div>
+                  </Dialogo>
                 )}
                 {confirmando && (
-                  <div
-                    className="fixed inset-0 z-[70] flex items-center justify-center bg-black/70 p-4 backdrop-blur-sm"
-                    role="dialog"
-                    aria-modal="true"
+                  <Dialogo
+                    onCerrar={() => setConfirmando(false)}
                     aria-label="Confirmá tus notas"
+                    className="fixed inset-0 z-[70] flex items-center justify-center bg-black/70 p-4 backdrop-blur-sm"
                   >
-                    <div className="w-full max-w-md rounded-[24px] bg-[#0e0c09] p-6 sm:p-7 shadow-2xl border border-[#e9b84f]">
-                      <p className="text-[11px] font-extrabold uppercase tracking-[0.2em] text-[#e9b84f]">
+                    <div className="w-full max-w-md max-h-[92vh] overflow-y-auto rounded-[24px] bg-tarjeta p-6 sm:p-7 shadow-2xl border border-oro">
+                      <p className="text-[11px] font-extrabold uppercase tracking-[0.2em] text-oro">
                         Confirmá tus notas
                       </p>
-                      <h2 className="font-display text-[26px] font-black leading-tight mt-2 text-white">
+                      <h2 className="font-display text-[26px] font-black leading-tight mt-2 text-tinta">
                         {`N.º ${rutinaActual.order} · ${rutinaActual.competitor}`}
                       </h2>
                       {rutinaActual.choreo && (
-                        <p className="text-[14px] text-[#d8cdae] mt-1">«{rutinaActual.choreo}»</p>
+                        <p className="text-[14px] text-tinta-2 mt-1">«{rutinaActual.choreo}»</p>
                       )}
                       <table className="w-full mt-5 text-[18px]">
                         <tbody>
                           {criterios.map((criterio) => (
-                            <tr className="border-b border-[#2a2315]" key={criterio.id}>
-                              <td className="py-2.5 font-bold text-white">{criterio.name}</td>
-                              <td className="py-2.5 text-right font-display font-black text-[24px] text-[#f7d67f]">
+                            <tr className="border-b border-realce" key={criterio.id}>
+                              <td className="py-2.5 font-bold text-tinta">{criterio.name}</td>
+                              <td className="py-2.5 text-right font-display font-black text-[24px] text-oro-claro">
                                 {notasEnCurso[criterio.id]}
                               </td>
                             </tr>
                           ))}
                         </tbody>
                       </table>
-                      <p className="mt-4 flex justify-between text-[15px] font-bold text-white">
+                      <p className="mt-4 flex justify-between text-[15px] font-bold text-tinta">
                         <span>Tu total</span>
                         <span className="font-display text-[22px] font-black">{totalPropio.toFixed(2)}%</span>
                       </p>
                       {fueraDeOrden && (
-                        <p className="mt-3 rounded-[12px] bg-[#2a2315] px-3 py-2 text-[13px] font-bold text-[#e9b84f]">
+                        <p className="mt-3 rounded-[12px] bg-realce px-3 py-2 text-[13px] font-bold text-oro">
                           {`Fuera de orden: todavía te falta N.º ${rutinaEsperada.order} (${rutinaEsperada.competitor}).`}
                         </p>
                       )}
                       {!audioUrl && (
-                        <p className="mt-3 rounded-[12px] bg-[#2a2315] px-3 py-2 text-[13px] font-bold text-[#e9b84f]">
+                        <p className="mt-3 rounded-[12px] bg-realce px-3 py-2 text-[13px] font-bold text-oro">
                           Sin devolución de voz.
                         </p>
                       )}
-                      <div className="mt-6 grid grid-cols-2 gap-2">
+                      <div className="sticky -bottom-6 sm:-bottom-7 mt-4 grid grid-cols-2 gap-2 bg-tarjeta py-2">
                         <button
                           onClick={() => setConfirmando(false)}
                           className="rounded-full btn-secondary py-4 text-[15px] font-bold"
@@ -798,13 +797,13 @@ export default function PlanillaJuez() {
                             setConfirmando(false);
                             empezarGrabacion(rutinaActual.id, juezActual.id);
                           }}
-                          className="mt-2 w-full rounded-full py-2 text-[13px] font-bold text-[#e9b84f]"
+                          className="mt-2 w-full rounded-full py-2 text-[13px] font-bold text-oro"
                         >
                           Grabar devolución antes de enviar
                         </button>
                       )}
                     </div>
-                  </div>
+                  </Dialogo>
                 )}
                 <button
                   onClick={alEnviar}
@@ -820,7 +819,7 @@ export default function PlanillaJuez() {
                 {errorEnvio && (
                   <p
                     role="alert"
-                    className="mt-3 rounded-[14px] border border-[#e07a5f] bg-[#2a2315] px-4 py-3 text-[13px] font-bold text-[#e9b84f]"
+                    className="mt-3 rounded-[14px] border border-peligro bg-realce px-4 py-3 text-[13px] font-bold text-oro"
                   >
                     {errorEnvio}
                   </p>
@@ -829,14 +828,14 @@ export default function PlanillaJuez() {
                   <Lock size={12} />
                   {" Puntuación ciega: no ves puntajes de otros jueces. Solo tu planilla."}
                 </p>
-                <div className="mt-3 flex items-center justify-between rounded-full bg-[#2a2315] border border-[#2b2519] px-4 py-3 text-[12px] font-bold">
+                <div className="mt-3 flex items-center justify-between rounded-full bg-realce border border-suave px-4 py-3 text-[12px] font-bold">
                   <span>
                     {juezActual?.name}
                     {": "}
                     {rutinasCalificadasPorJuez}/{rutinasOrdenadas.length}
                     {" rutinas"}
                   </span>
-                  <span className={puntajeGuardado ? "text-[#e9b84f]" : "text-[var(--muted)]"}>
+                  <span className={puntajeGuardado ? "text-oro" : "text-[var(--muted)]"}>
                     {puntajeGuardado ? "Guardado ✓" : "Sin enviar"}
                   </span>
                 </div>

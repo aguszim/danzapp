@@ -1,4 +1,5 @@
 // Configuración / Admin: criterios, jueces con sus enlaces y menú de desarrollador.
+import Dialogo from "../componentes/Dialogo.jsx";
 import { MAX_JUECES, generarId } from "../constantes.js";
 import { ajustarPesosA100, problemaCriterio, sumaPesos } from "../puntajes.js";
 import { useCallback, useEffect, useState } from "react";
@@ -216,27 +217,27 @@ export default function AdminCriteriosYJueces() {
         <section className="order-2 min-w-0 rounded-[24px] bg-[var(--card)] p-6 border border-[var(--line)] shadow-[var(--shadow-soft)]">
           <h2 className="font-display text-[24px] font-bold flex items-center gap-2">
             {"Jueces "}
-            <span className="font-body text-[12px] bg-[#2a2315] text-[#e9b84f] px-2.5 py-1 rounded-full">
+            <span className="font-body text-[12px] bg-realce text-oro px-2.5 py-1 rounded-full">
               {juecesActivos.length}/{MAX_JUECES}
             </span>
           </h2>
-          <p className="mt-2 text-[11px] leading-snug text-[#a99c7e]">
+          <p className="mt-2 text-[11px] leading-snug text-tenue">
             {hostLan
               ? "Conectá la tablet a la misma red y abrí el enlace del juez."
               : "No se detectó una dirección de red. Conectá la computadora a la red local."}
           </p>
-          <div className="mt-4 rounded-[16px] border border-[var(--line)] bg-[#12100c] p-4">
+          <div className="mt-4 rounded-[16px] border border-[var(--line)] bg-hondo p-4">
             <label className="flex items-start gap-3 cursor-pointer">
               <input
                 type="checkbox"
                 checked={usarHttps}
                 disabled={!hostHttps}
                 onChange={(e) => setEvento({ ...evento, httpsLinks: e.target.checked })}
-                className="h-5 w-5 mt-0.5 accent-[#e9b84f] shrink-0"
+                className="h-5 w-5 mt-0.5 accent-oro shrink-0"
               />
               <span className="text-[13px]">
                 <b>Enlaces seguros (HTTPS) para grabar devoluciones de voz</b>
-                <span className="block text-[12px] text-[#a99c7e] mt-0.5">
+                <span className="block text-[12px] text-tenue mt-0.5">
                   {hostHttps
                     ? "Cada tablet tiene que instalar una vez el certificado de DanzApp con el asistente. Sin eso, el navegador muestra una advertencia."
                     : "HTTPS no está disponible en esta computadora: las tablets pueden calificar, pero no grabar audio."}
@@ -245,9 +246,9 @@ export default function AdminCriteriosYJueces() {
             </label>
             {hostHttps && enlaceAsistente && (
               <div className="mt-3 flex flex-wrap items-center gap-2 text-[12px]">
-                <span className="text-[#a99c7e]">
+                <span className="text-tenue">
                   {"Asistente para tablets: "}
-                  <code className="text-[#d8cdae]">{enlaceAsistente}</code>
+                  <code className="text-tinta-2">{enlaceAsistente}</code>
                 </span>
                 <button
                   onClick={() => setQrAsistente(true)}
@@ -256,10 +257,10 @@ export default function AdminCriteriosYJueces() {
                   <QrCode size={12} />
                   {" QR del asistente"}
                 </button>
-                {huellaCertificado && <span className="text-[#6d6350]">Huella: {huellaCertificado}</span>}
+                {huellaCertificado && <span className="text-apagado">Huella: {huellaCertificado}</span>}
               </div>
             )}
-            <label className="mt-3 flex flex-wrap items-center gap-2 text-[12px] font-bold text-[#a99c7e]">
+            <label className="mt-3 flex flex-wrap items-center gap-2 text-[12px] font-bold text-tenue">
               {"Duración máxima de cada devolución de voz:"}
               <input
                 type="number"
@@ -288,16 +289,17 @@ export default function AdminCriteriosYJueces() {
           {errorJuez && (
             <p
               role="alert"
-              className="mt-3 bg-[#2a2315] text-[#e9b84f] border border-[#2b2519] rounded-[14px] p-3 text-[13px] font-bold"
+              className="mt-3 bg-realce text-oro border border-suave rounded-[14px] p-3 text-[13px] font-bold"
             >
               {errorJuez}
             </p>
           )}
           <div className="space-y-3 mt-5">
             {juecesActivos.map((juez) => (
-              <div className="border border-[var(--line)] rounded-[18px] p-4 bg-[#171410]" key={juez.id}>
+              <div className="border border-[var(--line)] rounded-[18px] p-4 bg-panel" key={juez.id}>
                 <div className="flex justify-between items-center gap-2">
                   <input
+                    aria-label={`Nombre del juez ${juez.name}`}
                     value={juez.name}
                     onChange={(e) =>
                       setJueces(
@@ -317,12 +319,18 @@ export default function AdminCriteriosYJueces() {
                     role="status"
                     title={estadoConexion(juez).texto}
                     className="flex items-center gap-1.5 text-[11px] font-bold shrink-0"
-                    style={{ color: estadoConexion(juez).conectada ? "var(--fg-7ed491)" : "#a99c7e" }}
+                    style={{
+                      color: estadoConexion(juez).conectada ? "rgb(var(--fg-exito))" : "rgb(var(--fg-tenue))",
+                    }}
                   >
                     <span
                       aria-hidden="true"
                       className="inline-block h-2.5 w-2.5 rounded-full"
-                      style={{ background: estadoConexion(juez).conectada ? "#7ed491" : "#6d6350" }}
+                      style={{
+                        background: estadoConexion(juez).conectada
+                          ? "rgb(var(--bg-exito))"
+                          : "rgb(var(--bg-apagado))",
+                      }}
                     />
                     {estadoConexion(juez).texto}
                   </span>
@@ -331,7 +339,7 @@ export default function AdminCriteriosYJueces() {
                     title={notasDeJuez(juez) ? "Retirar (conserva sus notas)" : "Eliminar"}
                     disabled={juecesActivos.length <= 1}
                     onClick={() => quitarJuez(juez)}
-                    className="text-[#e9b84f] disabled:opacity-30 p-1 hover:bg-[#2a2315] rounded-full shrink-0"
+                    className="text-oro disabled:opacity-30 p-1 hover:bg-realce rounded-full shrink-0"
                   >
                     <Trash2 size={16} />
                   </button>
@@ -340,7 +348,7 @@ export default function AdminCriteriosYJueces() {
                   Link local
                 </p>
                 <div className="flex flex-col gap-2 mt-1.5">
-                  <code className="w-full min-w-0 break-all bg-[#1a1711] text-[#d8cdae] border border-[var(--line)] rounded-[14px] px-3 py-2 text-[11px]">
+                  <code className="w-full min-w-0 break-all bg-campo text-tinta-2 border border-[var(--line)] rounded-[14px] px-3 py-2 text-[11px]">
                     {enlaceJuez(juez.code) || "Conectá la computadora a la red local"}
                   </code>
                   <div className="flex gap-2">
@@ -352,7 +360,7 @@ export default function AdminCriteriosYJueces() {
                           "Link copiado. Pegalo en la tablet del juez",
                         )
                       }
-                      className="flex-1 justify-center rounded-full bg-[#2a2315] text-[#d8cdae] px-3 py-2 text-[11px] font-bold flex items-center gap-1 border border-[var(--line)] disabled:opacity-30"
+                      className="flex-1 justify-center rounded-full bg-realce text-tinta-2 px-3 py-2 text-[11px] font-bold flex items-center gap-1 border border-[var(--line)] disabled:opacity-30"
                     >
                       <Copy size={12} />
                       {" Copiar link"}
@@ -361,7 +369,7 @@ export default function AdminCriteriosYJueces() {
                       disabled={!hostLan}
                       aria-label={`Mostrar QR de ${juez.name}`}
                       onClick={() => setIdJuezQr(juez.id)}
-                      className="flex-1 justify-center rounded-full bg-[#2a2315] text-[#d8cdae] px-3 py-2 text-[11px] font-bold flex items-center gap-1 border border-[var(--line)] disabled:opacity-30"
+                      className="flex-1 justify-center rounded-full bg-realce text-tinta-2 px-3 py-2 text-[11px] font-bold flex items-center gap-1 border border-[var(--line)] disabled:opacity-30"
                     >
                       <QrCode size={12} />
                       {" Mostrar QR"}
@@ -371,10 +379,10 @@ export default function AdminCriteriosYJueces() {
                     <DialogoQrJuez nombre={juez.name} enlace={enlaceJuez(juez.code)} onCerrar={cerrarQr} />
                   )}
                 </div>
-                <p className="mt-2 text-[11px] leading-snug text-[#a99c7e]">
+                <p className="mt-2 text-[11px] leading-snug text-tenue">
                   El enlace es personal. La tablet y esta computadora deben estar en la misma red.
                 </p>
-                <p className="text-[11px] mt-2 font-bold text-[#e9b84f]">
+                <p className="text-[11px] mt-2 font-bold text-oro">
                   {Object.keys(puntajes[juez.id] || {}).length}
                   {" rutinas calificadas"}
                 </p>
@@ -389,12 +397,12 @@ export default function AdminCriteriosYJueces() {
               <div className="space-y-2 mt-2">
                 {juecesRetirados.map((juez) => (
                   <div
-                    className="flex items-center justify-between gap-2 border border-[var(--line)] rounded-[14px] px-3 py-2 bg-[#12100c]"
+                    className="flex items-center justify-between gap-2 border border-[var(--line)] rounded-[14px] px-3 py-2 bg-hondo"
                     key={juez.id}
                   >
                     <div className="min-w-0">
                       <p className="font-bold text-[13px] truncate">{juez.name}</p>
-                      <p className="text-[11px] text-[#a99c7e]">
+                      <p className="text-[11px] text-tenue">
                         {`Sus ${notasDeJuez(juez)} notas se conservan · enlace desactivado`}
                       </p>
                     </div>
@@ -412,6 +420,7 @@ export default function AdminCriteriosYJueces() {
           )}
           <div className="flex gap-2 mt-5">
             <input
+              aria-label="Nombre del juez nuevo"
               placeholder="Nombre del juez"
               value={nuevoJuezNombre}
               onChange={(e) => setNuevoJuezNombre(e.target.value)}
@@ -433,16 +442,16 @@ export default function AdminCriteriosYJueces() {
               </p>
             </div>
             <div className="flex flex-col gap-2 items-stretch">
-              <label className="flex items-center gap-2 bg-[#2a2315] border border-[#2b2519] text-[#e9b84f] rounded-full px-4 py-2.5 text-[12px] font-bold cursor-pointer">
+              <label className="flex items-center gap-2 bg-realce border border-suave text-oro rounded-full px-4 py-2.5 text-[12px] font-bold cursor-pointer">
                 <input
                   type="checkbox"
                   checked={descartarExtremos}
                   onChange={(e) => setDescartarExtremos(e.target.checked)}
-                  className="h-4 w-4 accent-[#e9b84f]"
+                  className="h-4 w-4 accent-oro"
                 />
                 {" Descartar mayor y menor (con 4 notas o más)"}
               </label>
-              <label className="flex items-center gap-2 text-[12px] font-bold text-[#a99c7e]">
+              <label className="flex items-center gap-2 text-[12px] font-bold text-tenue">
                 {"Empates: "}
                 <select
                   value={evento.tiebreak || "compartido"}
@@ -458,7 +467,7 @@ export default function AdminCriteriosYJueces() {
           {Math.abs(sumaPesos(criterios) - 100) > 0.01 && (
             <div
               role="alert"
-              className="mt-4 flex flex-wrap items-center justify-between gap-2 bg-[#2a2315] text-[#e9b84f] border border-[#e9b84f] rounded-[14px] p-3 text-[13px] font-bold"
+              className="mt-4 flex flex-wrap items-center justify-between gap-2 bg-realce text-oro border border-oro rounded-[14px] p-3 text-[13px] font-bold"
             >
               <span>
                 {`Los pesos suman ${Math.round(sumaPesos(criterios) * 100) / 100} %; tienen que sumar 100 %. Mientras tanto se usan en proporción.`}
@@ -474,7 +483,7 @@ export default function AdminCriteriosYJueces() {
           {criteriosGuardadosInvalidos.length > 0 && (
             <p
               role="alert"
-              className="mt-4 bg-[#2a2315] text-[#e9b84f] border border-[#e9b84f] rounded-[14px] p-3 text-[13px] font-bold"
+              className="mt-4 bg-realce text-oro border border-oro rounded-[14px] p-3 text-[13px] font-bold"
             >
               {"Los jueces no pueden enviar notas hasta corregir: "}
               {criteriosGuardadosInvalidos
@@ -514,9 +523,10 @@ export default function AdminCriteriosYJueces() {
               </thead>
               <tbody>
                 {criterios.map((criterio, indice) => [
-                  <tr className="border-b border-[var(--line)]/60 hover:bg-[#1a1711]" key={criterio.id}>
+                  <tr className="border-b border-[var(--line)]/60 hover:bg-campo" key={criterio.id}>
                     <td className="py-3 pr-3 min-w-0">
                       <input
+                        aria-label={`Nombre del criterio ${criterio.name}`}
                         value={criterio.name}
                         onChange={(e) => {
                           let copia = [...criterios];
@@ -535,7 +545,9 @@ export default function AdminCriteriosYJueces() {
                         onChange={(e) => cambiarNumeroCriterio(criterio, "min", e.target.value)}
                         className="input-warm w-full min-w-0 px-2 py-2 text-center"
                         style={
-                          borradores[criterio.id]?.min !== undefined ? { borderColor: "#e07a5f" } : undefined
+                          borradores[criterio.id]?.min !== undefined
+                            ? { borderColor: "rgb(var(--bd-peligro))" }
+                            : undefined
                         }
                       />
                     </td>
@@ -548,7 +560,9 @@ export default function AdminCriteriosYJueces() {
                         onChange={(e) => cambiarNumeroCriterio(criterio, "max", e.target.value)}
                         className="input-warm w-full min-w-0 px-2 py-2 text-center"
                         style={
-                          borradores[criterio.id]?.max !== undefined ? { borderColor: "#e07a5f" } : undefined
+                          borradores[criterio.id]?.max !== undefined
+                            ? { borderColor: "rgb(var(--bd-peligro))" }
+                            : undefined
                         }
                       />
                     </td>
@@ -563,7 +577,7 @@ export default function AdminCriteriosYJueces() {
                         className="input-warm w-full min-w-0 px-2 py-2 text-center"
                         style={
                           borradores[criterio.id]?.weight !== undefined
-                            ? { borderColor: "#e07a5f" }
+                            ? { borderColor: "rgb(var(--bd-peligro))" }
                             : undefined
                         }
                       />
@@ -582,7 +596,7 @@ export default function AdminCriteriosYJueces() {
                           }
                           setCriterios(criterios.map((c) => (c.id === criterio.id ? candidato : c)));
                         }}
-                        className="h-5 w-5 accent-[#e9b84f]"
+                        className="h-5 w-5 accent-oro"
                       />
                     </td>
                     <td>
@@ -599,7 +613,7 @@ export default function AdminCriteriosYJueces() {
                               ),
                           })
                         }
-                        className="p-2 text-[#e9b84f] hover:bg-[#2a2315] rounded-full"
+                        className="p-2 text-oro hover:bg-realce rounded-full"
                       >
                         <Trash2 size={16} />
                       </button>
@@ -610,7 +624,7 @@ export default function AdminCriteriosYJueces() {
                       <td colSpan={6} className="pb-3">
                         <div
                           role="alert"
-                          className="flex items-center justify-between gap-2 rounded-[12px] bg-[#2a2315] border border-[#e07a5f] px-3 py-2 text-[12px] font-bold text-[#e9b84f]"
+                          className="flex items-center justify-between gap-2 rounded-[12px] bg-realce border border-peligro px-3 py-2 text-[12px] font-bold text-oro"
                         >
                           <span>
                             {problemaDeFila(criterio)}
@@ -622,7 +636,7 @@ export default function AdminCriteriosYJueces() {
                             <button
                               onClick={() => descartarBorrador(criterio.id)}
                               aria-label={`Volver a los valores guardados de ${criterio.name}`}
-                              className="p-1 rounded-full hover:bg-[#171410] shrink-0"
+                              className="p-1 rounded-full hover:bg-panel shrink-0"
                             >
                               <X size={14} />
                             </button>
@@ -658,7 +672,7 @@ export default function AdminCriteriosYJueces() {
       <div className="flex justify-end pt-1">
         <button
           onClick={() => setMenuDevAbierto(true)}
-          className="text-[11px] leading-none text-[#6d6350] hover:text-[#a99c7e] bg-transparent border-0 p-2 min-h-0"
+          className="text-[11px] leading-none text-apagado hover:text-tenue bg-transparent border-0 p-2 min-h-0"
           style={{
             minHeight: "auto",
           }}
@@ -667,13 +681,12 @@ export default function AdminCriteriosYJueces() {
         </button>
       </div>
       {menuDevAbierto && (
-        <div
-          className="fixed inset-0 z-50 flex items-end sm:items-center justify-center bg-black/60 p-4 backdrop-blur-sm"
-          role="dialog"
-          aria-modal="true"
+        <Dialogo
+          onCerrar={cerrarMenuDev}
           aria-label="Menú Desarrollador"
+          className="fixed inset-0 z-50 flex items-end sm:items-center justify-center bg-black/60 p-4 backdrop-blur-sm"
         >
-          <div className="w-full max-w-md max-h-[92vh] overflow-y-auto rounded-[24px] bg-[#0e0c09] p-6 sm:p-7 shadow-2xl border border-[var(--line)]">
+          <div className="w-full max-w-md max-h-[92vh] overflow-y-auto rounded-[24px] bg-tarjeta p-6 sm:p-7 shadow-2xl border border-[var(--line)]">
             <div className="flex justify-between items-start gap-3">
               <div>
                 <h2 className="font-display text-[24px] font-black tracking-tight">Menú Desarrollador</h2>
@@ -691,20 +704,28 @@ export default function AdminCriteriosYJueces() {
             </div>
             {!devAutenticado ? (
               <div className="mt-6">
-                <label className="text-[10px] font-extrabold uppercase tracking-[0.28em] block text-[#e9b84f]">
+                <label
+                  htmlFor="dev-usuario"
+                  className="text-[10px] font-extrabold uppercase tracking-[0.28em] block text-oro"
+                >
                   Usuario
                 </label>
                 <input
+                  id="dev-usuario"
                   value={devUsuario}
                   onChange={(e) => setDevUsuario(e.target.value)}
                   autoComplete="username"
                   className="input-warm w-full px-4 py-3 mt-1.5 text-[14px]"
                   placeholder="Usuario"
                 />
-                <label className="text-[10px] font-extrabold uppercase tracking-[0.28em] block text-[#e9b84f] mt-4">
+                <label
+                  htmlFor="dev-contrasena"
+                  className="text-[10px] font-extrabold uppercase tracking-[0.28em] block text-oro mt-4"
+                >
                   Contraseña
                 </label>
                 <input
+                  id="dev-contrasena"
                   type="password"
                   value={devClave}
                   onChange={(e) => setDevClave(e.target.value)}
@@ -714,7 +735,7 @@ export default function AdminCriteriosYJueces() {
                   placeholder="Contraseña"
                 />
                 {devError && (
-                  <p role="alert" className="mt-3 text-[13px] font-bold text-[#e9b84f]">
+                  <p role="alert" className="mt-3 text-[13px] font-bold text-oro">
                     {devError}
                   </p>
                 )}
@@ -730,7 +751,7 @@ export default function AdminCriteriosYJueces() {
                 <section>
                   <h3 className="font-display text-[17px] font-bold">a) Cambiar logo</h3>
                   <div className="mt-3 flex items-center gap-3">
-                    <div className="flex h-[64px] w-[64px] shrink-0 items-center justify-center overflow-hidden rounded-[18px] bg-[#171410] text-[#e9b84f] font-black border border-[var(--line)]">
+                    <div className="flex h-[64px] w-[64px] shrink-0 items-center justify-center overflow-hidden rounded-[18px] bg-panel text-oro font-black border border-[var(--line)]">
                       {logoUrl ? (
                         <img
                           src={logoUrl}
@@ -754,10 +775,14 @@ export default function AdminCriteriosYJueces() {
                 </section>
                 <section>
                   <h3 className="font-display text-[17px] font-bold">b) Editar título de la competencia</h3>
-                  <label className="text-[10px] font-extrabold uppercase tracking-[0.28em] block text-[#e9b84f] mt-3">
+                  <label
+                    htmlFor="dev-primera-palabra"
+                    className="text-[10px] font-extrabold uppercase tracking-[0.28em] block text-oro mt-3"
+                  >
                     Primera palabra
                   </label>
                   <input
+                    id="dev-primera-palabra"
                     value={evento.titleFirst}
                     onChange={(e) =>
                       actualizarTitulo({
@@ -767,10 +792,14 @@ export default function AdminCriteriosYJueces() {
                     className="input-warm w-full px-4 py-3 mt-1.5 text-[14px]"
                     placeholder="Ej: Mendoza"
                   />
-                  <label className="text-[10px] font-extrabold uppercase tracking-[0.28em] block text-[#e9b84f] mt-3">
+                  <label
+                    htmlFor="dev-segunda-palabra-frase"
+                    className="text-[10px] font-extrabold uppercase tracking-[0.28em] block text-oro mt-3"
+                  >
                     Segunda palabra / frase
                   </label>
                   <input
+                    id="dev-segunda-palabra-frase"
                     value={evento.titleSecond}
                     onChange={(e) =>
                       actualizarTitulo({
@@ -783,10 +812,14 @@ export default function AdminCriteriosYJueces() {
                 </section>
                 <section>
                   <h3 className="font-display text-[17px] font-bold">c) Editar subtítulo superior</h3>
-                  <label className="text-[10px] font-extrabold uppercase tracking-[0.28em] block text-[#e9b84f] mt-3">
+                  <label
+                    htmlFor="dev-subtitulo-superior"
+                    className="text-[10px] font-extrabold uppercase tracking-[0.28em] block text-oro mt-3"
+                  >
                     Subtítulo superior
                   </label>
                   <input
+                    id="dev-subtitulo-superior"
                     value={evento.subtitle}
                     onChange={(e) =>
                       setEvento({
@@ -805,10 +838,14 @@ export default function AdminCriteriosYJueces() {
                   <h3 className="font-display text-[17px] font-bold">d) Fuentes del título</h3>
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 mt-3">
                     <div>
-                      <label className="text-[10px] font-extrabold uppercase tracking-[0.28em] block text-[#e9b84f]">
+                      <label
+                        htmlFor="dev-fuente-primera-palabra"
+                        className="text-[10px] font-extrabold uppercase tracking-[0.28em] block text-oro"
+                      >
                         Fuente primera palabra
                       </label>
                       <select
+                        id="dev-fuente-primera-palabra"
                         value={evento.fontFirst}
                         onChange={(e) =>
                           setEvento({
@@ -826,10 +863,14 @@ export default function AdminCriteriosYJueces() {
                       </select>
                     </div>
                     <div>
-                      <label className="text-[10px] font-extrabold uppercase tracking-[0.28em] block text-[#e9b84f]">
+                      <label
+                        htmlFor="dev-fuente-segunda-palabra"
+                        className="text-[10px] font-extrabold uppercase tracking-[0.28em] block text-oro"
+                      >
                         Fuente segunda palabra
                       </label>
                       <select
+                        id="dev-fuente-segunda-palabra"
                         value={evento.fontSecond}
                         onChange={(e) =>
                           setEvento({
@@ -873,7 +914,7 @@ export default function AdminCriteriosYJueces() {
               </div>
             )}
           </div>
-        </div>
+        </Dialogo>
       )}
     </div>
   );

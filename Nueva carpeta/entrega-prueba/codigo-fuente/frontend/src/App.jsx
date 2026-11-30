@@ -713,7 +713,7 @@ export default function App() {
           </p>
         )}
         {!codigoJuez && <Navegacion />}
-        <main className="w-full py-2 pb-16">
+        <main className="w-full px-3 sm:px-5 lg:px-7 py-2 pb-16">
           {pantalla === "admin" && <EstadoSistema />}
           {pantalla === "admin" && <AdminEventoYCategorias />}
           {pantalla === "rutinas" && <Rutinas />}

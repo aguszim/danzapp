@@ -42,9 +42,9 @@ export default function Encabezado() {
   return (
     <div className="bg-[#080705] border-b border-[var(--line)]">
       <div>
-        <div className="px-5 lg:px-7 py-4 flex flex-wrap items-center gap-4 min-w-0">
+        <div className="px-3 sm:px-5 lg:px-7 py-3 sm:py-4 flex items-center gap-3 sm:gap-4 min-w-0">
           <div
-            className="flex h-[52px] w-[52px] shrink-0 items-center justify-center overflow-hidden rounded-[18px] bg-[#171410] text-[#e9b84f] text-[22px] font-black shadow-[0_8px_24px_rgba(0,0,0,0.35)] font-display border border-[var(--line)]"
+            className="flex h-11 w-11 sm:h-[52px] sm:w-[52px] text-[18px] sm:text-[22px] shrink-0 items-center justify-center overflow-hidden rounded-[14px] sm:rounded-[18px] bg-[#171410] text-[#e9b84f] font-black shadow-[0_8px_24px_rgba(0,0,0,0.35)] font-display border border-[var(--line)]"
             aria-label="Logo de la competencia"
           >
             {logoUrl ? <img src={logoUrl} alt="Logo" className="h-full w-full object-cover" /> : "MD"}
@@ -68,7 +68,7 @@ export default function Encabezado() {
               </div>
             )}
             <h1
-              className="text-[26px] sm:text-[32px] leading-[1.05] font-black tracking-[-0.01em] mt-1 min-w-0 break-words"
+              className="text-[20px] sm:text-[26px] md:text-[32px] leading-[1.05] font-black tracking-[-0.01em] mt-1 min-w-0 break-words"
               aria-label={evento.name}
             >
               {evento.titleFirst && (
@@ -102,31 +102,37 @@ export default function Encabezado() {
               )}
             </h1>
           </div>
-          <div className="ml-auto flex flex-wrap items-center gap-2">
+          {/* En pantallas chicas los botones son solo íconos para no aplastar el título. */}
+          <div className="shrink-0 flex items-center gap-2">
             <button
               type="button"
               onClick={alternarPantallaCompleta}
               aria-pressed={pantallaCompleta}
-              className="btn-secondary rounded-full px-4 py-2.5 text-[12px] font-bold min-h-[44px]"
+              aria-label={pantallaCompleta ? "Salir de pantalla completa" : "Pantalla completa"}
+              title={pantallaCompleta ? "Salir de pantalla completa" : "Pantalla completa"}
+              className="btn-secondary rounded-full h-11 min-w-11 px-3 sm:px-4 text-[12px] font-bold"
             >
-              {pantallaCompleta ? "Salir de pantalla completa" : "⛶ Pantalla completa"}
+              <span aria-hidden="true">⛶</span>
+              <span className="hidden md:inline">{pantallaCompleta ? " Salir" : " Pantalla completa"}</span>
             </button>
             <button
               type="button"
               onClick={alternarModoDia}
               aria-pressed={modoDia}
+              aria-label={modoDia ? "Cambiar a modo noche" : "Cambiar a modo día"}
               title={modoDia ? "Cambiar a modo noche" : "Cambiar a modo día"}
-              className="shrink-0 btn-secondary rounded-full px-4 py-2.5 text-[12px] font-extrabold uppercase tracking-[0.12em]"
+              className="btn-secondary rounded-full h-11 min-w-11 px-3 sm:px-4 text-[12px] font-extrabold uppercase tracking-[0.12em]"
             >
-              {modoDia ? "🌙 Modo noche" : "☀️ Modo día"}
+              <span aria-hidden="true">{modoDia ? "🌙" : "☀️"}</span>
+              <span className="hidden md:inline">{modoDia ? " Modo noche" : " Modo día"}</span>
             </button>
-            {errorPantallaCompleta && (
-              <p role="status" className="w-full text-sm text-[#e9b84f]">
-                {errorPantallaCompleta}
-              </p>
-            )}
           </div>
         </div>
+        {errorPantallaCompleta && (
+          <p role="status" className="px-3 sm:px-5 lg:px-7 pb-2 text-sm text-[#e9b84f]">
+            {errorPantallaCompleta}
+          </p>
+        )}
       </div>
     </div>
   );
